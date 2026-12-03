@@ -185,7 +185,7 @@ function MailboxForm({ mailbox, catalog, demo, turnstileSiteKey, maxFileBytes, a
   const [startError, setStartError] = useState<string | null>(null);
   const [phrase, setPhrase] = useState<PhraseChoice | null>(null);
   const [files, setFiles] = useState<PickedFile[]>([]);
-  const [similar, setSimilar] = useState<{ n: SimilarCount; answer: 'join' | 'other' | null } | null>(null);
+  const [similarRes, setSimilarRes] = useState<{ for: string; n: SimilarCount; answer: 'join' | 'other' | null } | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [turnstileReset, setTurnstileReset] = useState(0);
   const [sending, setSending] = useState(false);
@@ -206,8 +206,16 @@ function MailboxForm({ mailbox, catalog, demo, turnstileSiteKey, maxFileBytes, a
     return r.ok ? r : null;
   }, []);
   useEffect(() => {
-    void begin();
-  }, [begin]);
+    let live = true;
+    void startSend().then((r) => {
+      if (!live) return;
+      if (r.ok) setStart({ key: r.key, fillToken: r.fillToken, challenge: r.challenge, phrase: r.phrase });
+      else setStartError(r.error);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     heading.current?.focus();
@@ -215,14 +223,14 @@ function MailboxForm({ mailbox, catalog, demo, turnstileSiteKey, maxFileBytes, a
 
   // «¿Se suma?» (vías): once there is a category and a point.
   const similarFor = v.categoryId && v.point ? `${v.categoryId}|${v.point.lat}|${v.point.lng}` : '';
+  const similar = similarRes && similarRes.for === similarFor ? similarRes : null;
+  const setSimilar = (x: { n: SimilarCount; answer: 'join' | 'other' | null }) => setSimilarRes({ for: similarFor, ...x });
   useEffect(() => {
-    if (mailbox !== 'vias' || !start || !similarFor || !v.point) {
-      setSimilar(null);
-      return;
-    }
+    if (mailbox !== 'vias' || !start || !similarFor || !v.point) return;
     let live = true;
+    const asked = similarFor;
     void similarRoad(start.key, start.fillToken, v.categoryId, v.point).then((r) => {
-      if (live) setSimilar(r.ok && r.similar !== 0 ? { n: r.similar, answer: null } : null);
+      if (live) setSimilarRes(r.ok && r.similar !== 0 ? { for: asked, n: r.similar, answer: null } : null);
     });
     return () => {
       live = false;
