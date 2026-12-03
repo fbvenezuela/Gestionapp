@@ -9,7 +9,8 @@ import {
   type RequestState,
   type RequestType,
 } from '../participation/input';
-import { normalizeReference } from '../participation/receipt-code';
+import { normalizeAnyReference } from '../participation/receipt-code';
+import { MAILBOX_IDS, type MailboxId } from '../participation/mailboxes';
 import { statusEmail, type StatusEmailKind, type StatusEmailRole } from '../participation/emails';
 
 // The attention desk's rules in plain TypeScript (design §5, /admin/atencion): the state machine as the database has it
@@ -27,13 +28,18 @@ type AnyRole = string;
 const has = (roles: readonly AnyRole[], ...want: AnyRole[]) => roles.some((r) => want.includes(r));
 
 /**
- * D-93 for the screens of /admin/atencion: the coordinator does everything (denuncias too); a responsible of an area and
- * the denuncias operator work their cases; the auditor and the boss read (the auditor without contacts); Administración
- * keeps the areas and the catalogues and never reads a case.
+ * D-93 for the screens of /admin/atencion, with the three mailboxes (03/12/2026): the coordinator does everything but
+ * denuncias (decision 2: a denuncia is the complaints operator's only); a responsible of an area and the denuncias
+ * operator work their cases; the auditor and the boss read (the auditor without contacts); Administración keeps the
+ * areas and the catalogues, adds the photo of the «después» and never reads a case.
  */
 export function deskAccess(roles: readonly AnyRole[]) {
   const coordinator = has(roles, 'attention_coordinator');
   return {
+    /** The «Corrupción» tab and everything of a denuncia: only the complaints operator. */
+    corruption: has(roles, 'complaints_operator'),
+    /** «Foto del después» of a vías report: Administración, the coordinator and the area heads (the database decides). */
+    afterPhoto: has(roles, 'admin', 'attention_coordinator', 'reports_operator'),
     /** Reads cases (what RLS gives them). */
     readsCases: has(roles, 'attention_coordinator', 'reports_operator', 'complaints_operator', 'auditor', 'boss'),
     /** Works cases: replies, notes, states, evidence (the database decides on each case). */
@@ -56,10 +62,9 @@ export function deskAccess(roles: readonly AnyRole[]) {
 }
 export type DeskAccess = ReturnType<typeof deskAccess>;
 
-/** The kinds of request this person can find (a denuncia only for the coordinator and the denuncias operator). */
+/** The kinds of request this person can find (a denuncia only for the denuncias operator, decision 2 of 03/12/2026). */
 export function typesFor(roles: readonly AnyRole[]): RequestType[] {
-  if (has(roles, 'attention_coordinator')) return [...REQUEST_TYPES];
-  const others = has(roles, 'reports_operator', 'auditor', 'boss');
+  const others = has(roles, 'attention_coordinator', 'reports_operator', 'auditor', 'boss');
   const denuncias = has(roles, 'complaints_operator');
   return REQUEST_TYPES.filter((t) => (t === 'denuncia' ? denuncias : others));
 }
@@ -156,6 +161,8 @@ export function quickMoves(from: RequestState): NextState[] {
 // --- The inbox's filters (from the address, GET) ----------------------------------------------------------------------
 
 export type InboxFilters = {
+  /** The mailbox's tab (?buzon=): «Ayudas · Vías · Corrupción · Otros», or null for «Todas». */
+  mailbox: MailboxId | null;
   q: string;
   type: RequestType | null;
   categoryId: string | null;
@@ -193,6 +200,7 @@ export function parseInboxFilters(sp: Record<string, string | string[] | undefin
   let to = validDay(one(sp.hasta));
   if (from && to && from > to) [from, to] = [to, from];
   return {
+    mailbox: pick(one(sp.buzon), MAILBOX_IDS),
     q: one(sp.q).trim().slice(0, 80),
     type: pick(one(sp.tipo), REQUEST_TYPES),
     categoryId: isUuid(one(sp.categoria)) ? one(sp.categoria) : null,
@@ -219,6 +227,7 @@ export function inboxQuery(f: InboxFilters, over: Partial<InboxFilters> = {}): s
   const set = (k: string, v: string | null | undefined) => {
     if (v) p.set(k, v);
   };
+  set('buzon', g.mailbox);
   set('q', g.q);
   set('tipo', g.type);
   set('categoria', g.categoryId);
@@ -244,9 +253,10 @@ export function hasFilters(f: InboxFilters): boolean {
   return !!(f.q || f.type || f.categoryId || f.municipalityId || f.parishId || f.sector || f.state || f.priority || f.area || f.assignee || f.from || f.to || f.overdue || f.all);
 }
 
-/** A search that is a reference («ac-2026-k7qm2h», «AC2026K7QM2H»), normalized; or null (then it searches the title). */
+/** A search that is a reference («ac-2026-k7qm2h», «AC2026K7QM2H», or a code of the mailboxes), normalized; or null
+ * (then it searches the title). */
 export function referenceOf(q: string): string | null {
-  return normalizeReference(q);
+  return normalizeAnyReference(q);
 }
 
 /** A partial reference (at least «AC-2026-K»): searched as the start of the code. */
@@ -321,21 +331,25 @@ export type DeskPerson = { id: string; coordinator: boolean; complaints: boolean
  * with nobody assigned, the responsibles of its area (a denuncia: the denuncias operators).
  */
 export function alertRecipients(c: { type: RequestType; assigneeId: string | null; areaId: string | null }, staff: DeskPerson[]): string[] {
-  const out = new Set(staff.filter((p) => p.coordinator).map((p) => p.id));
   const denuncia = c.type === 'denuncia';
-  const canWork = (p: DeskPerson) => p.coordinator || (denuncia ? p.complaints : p.reports && (p.id === c.assigneeId || (!!c.areaId && p.areaIds.includes(c.areaId))));
+  // A denuncia tells only the complaints operators (decision 2 of 03/12/2026); the rest, the coordinators too.
+  const out = new Set(denuncia ? [] : staff.filter((p) => p.coordinator).map((p) => p.id));
+  const canWork = (p: DeskPerson) => (denuncia ? p.complaints : p.coordinator || (p.reports && (p.id === c.assigneeId || (!!c.areaId && p.areaIds.includes(c.areaId)))));
   const assignee = c.assigneeId ? staff.find((p) => p.id === c.assigneeId) : undefined;
   if (assignee && canWork(assignee)) out.add(assignee.id);
   else for (const p of staff) if (denuncia ? p.complaints : p.reports && !!c.areaId && p.areaIds.includes(c.areaId)) out.add(p.id);
   return [...out];
 }
 
-/** The notice's words: the code, never the citizen's words or data (a phone's lock screen shows it). */
+/** The notice's words: the code, never the citizen's words or data (a phone's lock screen shows it). A denuncia's notice
+ * carries no code at all (decision 2 of 03/12/2026): the link opens it for the operator. */
 export function alertNotice(c: { reference: string; reason: AlertReason; staleDays: number; type: RequestType }) {
-  const what = c.type === 'denuncia' ? 'Denuncia' : 'Solicitud';
+  const denuncia = c.type === 'denuncia';
+  const what = denuncia ? 'Denuncia' : 'Solicitud';
+  const tail = denuncia ? '' : `: ${c.reference}`;
   return c.reason === 'overdue'
-    ? { title: `${what} vencida: ${c.reference}`, body: 'Pasó su fecha comprometida y sigue abierta.' }
-    : { title: `${what} sin movimiento: ${c.reference}`, body: `Lleva ${c.staleDays} días o más sin cambios ni mensajes.` };
+    ? { title: `${what} vencida${tail}`, body: 'Pasó su fecha comprometida y sigue abierta.' }
+    : { title: `${what} sin movimiento${tail}`, body: `Lleva ${c.staleDays} días o más sin cambios ni mensajes.` };
 }
 
 // --- Words of the timeline ---------------------------------------------------------------------------------------------------

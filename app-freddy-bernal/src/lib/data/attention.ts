@@ -24,6 +24,10 @@ const DONE = `('resuelto', 'cerrado', 'no_procede')`;
 // --- The inbox --------------------------------------------------------------------------------------------------------------
 
 export type InboxRow = {
+  /** The mailbox of its category (ayudas, vias, corrupcion, otros). */
+  mailbox: string;
+  /** A send that missed a soft check: «Por revisar (posible envío masivo)». */
+  suspect: boolean;
   id: string;
   reference: string;
   type: RequestType;
@@ -62,6 +66,8 @@ function whereOf(f: InboxFilters, userId: string, opts: { skipState?: boolean } 
   else if (f.q) w.push(`(r.title ilike ${p(`%${f.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)} or r.reference ilike $${params.length})`);
   // Merged duplicates and spam stay out unless asked for (or searched by their code).
   if (!f.all && !exact && !prefix) w.push(`r.duplicate_of is null and not r.is_spam`);
+  // The mailbox's tab (?buzon=): its categories (20261203000100_buzones.sql).
+  if (f.mailbox) w.push(`r.category_id in (select x.id from public.request_categories x where x.mailbox = ${p(f.mailbox)})`);
   if (f.type) w.push(`r.type = ${p(f.type)}`);
   if (f.categoryId) w.push(`r.category_id = ${p(f.categoryId)}::uuid`);
   if (f.municipalityId) w.push(`r.municipality_id = ${p(f.municipalityId)}::uuid`);
@@ -80,7 +86,7 @@ function whereOf(f: InboxFilters, userId: string, opts: { skipState?: boolean } 
   return { sql: w.length ? `where ${w.join(' and ')}` : '', params };
 }
 
-const ROW = `r.id, r.reference, r.type, r.title, r.state, r.priority, c.name as category_name, m.name as municipality_name, r.sector,
+const ROW = `c.mailbox, r.suspect, r.id, r.reference, r.type, r.title, r.state, r.priority, c.name as category_name, m.name as municipality_name, r.sector,
   a.name as area_name, coalesce(nullif(btrim(pr.full_name), ''), pr.email) as assignee_name, r.created_at, r.due_at,
   (r.due_at < now() and r.state not in ${DONE}) as overdue, r.support_count, r.duplicate_of, r.is_spam,
   public.can_work_request(r.type, r.area_id, r.assignee_id) as can_work,
@@ -92,11 +98,13 @@ const JOINS = `from public.requests r
   left join public.profiles pr on pr.id = r.assignee_id`;
 
 type RawRow = {
+  mailbox: string; suspect: boolean;
   id: string; reference: string; type: RequestType; title: string; state: RequestState; priority: RequestPriority; category_name: string;
   municipality_name: string | null; sector: string; area_name: string | null; assignee_name: string | null; created_at: Date; due_at: Date | null;
   overdue: boolean | null; support_count: number; duplicate_of: string | null; is_spam: boolean; can_work: boolean; files: number;
 };
 const toRow = (r: RawRow): InboxRow => ({
+  mailbox: r.mailbox, suspect: !!r.suspect,
   id: r.id, reference: r.reference, type: r.type, title: r.title, state: r.state, priority: r.priority, categoryName: r.category_name,
   municipalityName: r.municipality_name, sector: r.sector, areaName: r.area_name, assigneeName: r.assignee_name, createdAt: r.created_at,
   dueAt: r.due_at, overdue: !!r.overdue, supportCount: r.support_count, duplicateOf: r.duplicate_of, isSpam: r.is_spam, canWork: !!r.can_work,
@@ -399,11 +407,12 @@ export async function deskStats(sql: Sql, from: string | null, to: string | null
 export type MapPoint = { id: string; reference: string; lat: number; lng: number; state: RequestState; categoryName: string };
 
 /**
- * The map (design §5): the cases with a point the person consented to, never a denuncia (the database never stores one
- * for them either); the rest of what this person reads, counted by municipality. Same filters as the inbox.
+ * The map (design §5; the three mailboxes, 03/12/2026): the cases with a point the person consented to, never a denuncia
+ * (the database never stores one for them either), the Reporte de vías unless another mailbox is asked for; the rest of
+ * what this person reads, counted by municipality. Same filters as the inbox (municipality and state among them).
  */
 export async function mapData(sql: Sql, f: InboxFilters, userId: string, opts: { openOnly?: boolean } = {}) {
-  const w = whereOf(f, userId);
+  const w = whereOf({ ...f, mailbox: f.mailbox && f.mailbox !== 'corrupcion' ? f.mailbox : 'vias' }, userId);
   const and = `${w.sql ? `${w.sql} and` : 'where'}${opts.openOnly ? ` r.state not in ${DONE} and` : ''}`;
   const points = await sql.query<{ id: string; reference: string; lat: string; lng: string; state: RequestState; category_name: string }>(
     `select r.id, r.reference, r.lat::text as lat, r.lng::text as lng, r.state, c.name as category_name
