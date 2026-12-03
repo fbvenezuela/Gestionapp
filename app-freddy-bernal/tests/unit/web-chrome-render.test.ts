@@ -67,15 +67,40 @@ describe('el marco de la web', () => {
     expect(chrome).toMatch(/<Suspense fallback=\{null\}>\s*<NavProgress \/>\s*<\/Suspense>/);
   });
 
-  it('la cabecera: el nombre en letras, las dos acciones a la vista y el menú del teléfono nativo (abre al primer toque)', () => {
+  it('la cabecera: el nombre en letras, «Consultar mi solicitud» y «Buzones» (el único relleno naranja) y el menú del teléfono nativo (abre al primer toque)', () => {
     const out = html(h(SiteHeader, { site }));
     expect(out).toContain(site.name);
-    expect(out.match(/href="\/atencion\/nueva\?tipo=reporte"/g)?.length).toBeGreaterThanOrEqual(2);
+    // Sticky: the 64 px row of the name and «Menú» (and, from 1200 px, of the two actions).
+    expect(out).toMatch(/^<header class="sticky top-0 z-30 [^"]*"><div class="w-wrap flex h-16 /);
+    // «Consultar mi solicitud»: in the actions' row and in the menu.
     expect(out.match(/href="\/atencion\/consultar"/g)?.length).toBeGreaterThanOrEqual(2);
+    // «Buzones» goes to the one neutral address, in the accent fill; the menu's three doors too (no mailbox in the address).
+    expect(out).toMatch(/<a class="[^"]*bg-w-accent[^"]*" href="\/atencion\/buzones">Buzones<\/a>/);
+    expect(out.match(/href="\/atencion\/buzones"/g)).toHaveLength(4);
+    expect(out.match(/bg-w-accent/g)).toHaveLength(1);
+    expect(out).not.toMatch(/buzones[?#]/);
+    expect(out).not.toContain('Hacer un reporte');
     expect(out).toMatch(/<details[^>]*>\s*<summary/);
     expect(out).toContain('Menú');
     for (const n of site.navigation) expect(out).toContain(`href="${n.path}"`);
     expect(out).not.toMatch(/<img|logo/i);
+  });
+
+  it('el menú del teléfono, en su orden: los tres buzones, «Consultar mi solicitud», «Otros trámites», las secciones y los canales', () => {
+    const all = html(h(SiteHeader, { site }));
+    const out = all.slice(all.indexOf('<details'), all.indexOf('<nav aria-label="Principal"'));
+    const at = (s: string) => {
+      const i = out.indexOf(s);
+      expect(i, s).toBeGreaterThan(-1);
+      return i;
+    };
+    const order = [
+      '>Buzones</h2>', 'Buzón de ayudas', 'Medicinas, prótesis, vivienda y más', 'Reporte de vías', 'Buzón de corrupción', 'Anónimo: sin cuenta ni teléfono',
+      '>Consultar mi solicitud<', '>Otros trámites</h2>', 'Reportar otro problema', 'Dejar una acotación', 'Enviar una sugerencia', 'Enviar un reconocimiento',
+      '<nav aria-label="Secciones">', '>Canales oficiales</h2>', 'Cómo identificar las cuentas oficiales',
+    ].map(at);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(out).toContain('href="/atencion/nueva?tipo=reconocimiento"');
   });
 
   it('los canales: el del programa primero, cada uno una vez; sin una marca en cada cuenta por confirmar, una sola línea', () => {
@@ -102,17 +127,31 @@ describe('el marco de la web', () => {
     expect(html(h(ExternalText, { text: ' Portal ' }))).toMatch(/^<span><span class="whitespace-nowrap">Portal<svg/);
   });
 
-  it('los accesos de participación: el reporte en naranja, los cuatro tipos y el aviso de emergencias', () => {
+  it('los accesos de participación (el bloque): los tres buzones en su orden, las filas de debajo, «Otros trámites» y el aviso de emergencias', () => {
     const out = html(h(ParticipationActions, { title: 'Atención ciudadana' }));
-    for (const href of ['/atencion/nueva?tipo=reporte', '/atencion/nueva?tipo=peticion', '/atencion/nueva?tipo=acotacion', '/atencion/nueva?tipo=denuncia', '/atencion/consultar']) {
+    const names = ['Buzón de ayudas', 'Reporte de vías', 'Buzón de corrupción'].map((n) => out.indexOf(n));
+    expect(names.every((i) => i > -1)).toBe(true);
+    expect([...names].sort((a, b) => a - b)).toEqual(names);
+    expect(out.match(/href="\/atencion\/buzones"/g)).toHaveLength(3);
+    for (const href of ['/atencion/consultar', '/atencion/nueva?tipo=reporte', '/atencion/nueva?tipo=acotacion', '/atencion/nueva?tipo=sugerencia', '/atencion/nueva?tipo=reconocimiento']) {
       expect(out, href).toContain(`href="${href}"`);
     }
-    expect(out).toContain('bg-action');
+    // The old kinds' links are gone: the petition and the denuncia live in their mailboxes now.
+    expect(out).not.toMatch(/tipo=(peticion|denuncia)/);
+    expect(out).toMatch(/<details[^>]*><summary[^>]*>.*Otros trámites<\/summary>/);
     expect(out).toContain(EMERGENCY_NOTICE);
   });
 
-  it('el pie de la web: el aviso de emergencias es el de las constantes (el mismo de los formularios y los correos)', () => {
+  it('el pie de la web: los tres buzones, las tres columnas, lo legal; el aviso de emergencias una vez, el de las constantes', () => {
     const out = html(h(SiteFooter, { site }));
+    expect(out).toMatch(/^<footer class="w-on-deep mt-auto bg-w-deepest text-w-on-deep">/);
+    expect(out).toContain('¿Necesita ayuda, vio una vía dañada o quiere denunciar corrupción? Use los buzones.');
+    expect(out.match(/href="\/atencion\/buzones"/g)).toHaveLength(3);
+    for (const col of ['>Secciones</h2>', '>Canales oficiales</h2>', '>Atención</h2>']) expect(out).toContain(col);
+    for (const [href, label] of [['/atencion/consultar', 'Consultar mi solicitud'], ['/atencion/atendido', 'Casos atendidos'], ['/atencion/vias/mapa', 'Mapa de vías'], ['/panel', 'Acceso del personal']]) {
+      expect(out).toMatch(new RegExp(`href="${href.replace(/[/?]/g, '\\$&')}">${label}<`));
+    }
+    expect(out).toContain(site.demoBanner);
     expect(out).toContain(EMERGENCY_NOTICE);
     expect(out.match(/no es un servicio de emergencias/gi)).toHaveLength(1);
   });

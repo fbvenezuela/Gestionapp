@@ -88,6 +88,10 @@ describe('la forma de la web: cuadrada y plana', () => {
     expect(offenders(PANEL_COLOUR)).toEqual([]);
   });
 
+  it('las clases se combinan con el cn de la web, que conoce su escala de letra (el del panel tomaría text-w-h2 por un color)', () => {
+    expect(WEB_FILES.filter((f) => /from '@\/lib\/cn'/.test(fs.readFileSync(f, 'utf8')))).toEqual([]);
+  });
+
   it('las superficies y los botones salen planos y cuadrados', () => {
     expect(cardClass).not.toMatch(/rounded|shadow/);
     expect(boxClass).not.toMatch(/rounded|shadow/);

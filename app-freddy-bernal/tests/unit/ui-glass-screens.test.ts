@@ -55,13 +55,10 @@ describe('glass en las pantallas sueltas', () => {
     }
   });
 
-  it('«Algo no cargó» y los dos «no encontrado» son una tarjeta de vidrio', () => {
+  it('«Algo no cargó» y el «no encontrado» del panel son una tarjeta de vidrio; el de la web, plano (la web nueva)', () => {
     const pages: [string, string][] = [
       ['error', html(PanelError, { error: new Error('prueba'), reset: () => {} })],
       ['no encontrado (panel)', html(PanelNotFound, {})],
-      // An address no route answers gets the public website's 404 (D-91: `/` is the website), inside the website's frame,
-      // which draws the <main>; the card is the same glass card.
-      ['no encontrado', html(NotFoundMessage, {})],
     ];
     for (const [name, out] of pages) {
       expect(out, name).toMatch(/<div class="glass-card rounded-\[var\(--radius-card\)\] /);
@@ -70,7 +67,12 @@ describe('glass en las pantallas sueltas', () => {
     }
     expect(pages[0][1]).toContain('Algo no cargó');
     expect(pages[1][1]).toContain('No encontramos esto');
-    expect(pages[2][1]).toContain('Esta página no existe');
+    // An address no route answers gets the public website's 404 (D-91: `/` is the website), inside the website's frame,
+    // which draws the <main>; since the new look of 03/12/2026 the website is square and flat (no glass, no corner,
+    // tests/unit/web-shape.test.ts): its 404 is the page's own grammar, not a card of glass.
+    const web = html(NotFoundMessage, {});
+    expect(web).toContain('Esta página no existe');
+    expect(web).not.toMatch(/glass-|rounded-\[var\(--radius-card\)\]/);
     const root = read('src/app/not-found.tsx');
     expect(root).toMatch(/<PublicChrome site=\{site\}>\s*<NotFoundMessage \/>\s*<\/PublicChrome>/);
   });

@@ -56,7 +56,7 @@ export default async function ManagementPage({ searchParams }: { searchParams: S
   return (
     <>
       <PageIntro title="Gestión y obras" intro={`Obras y proyectos de la gestión regional ${where(site.region, territories.length)}.`} />
-      <Container className="pb-20">
+      <Container className="pb-20 pt-10 sm:pt-14">
         <ViewTabs
           label="Vistas de la gestión"
           tabs={[
@@ -95,7 +95,7 @@ async function ProjectList({ sp }: { sp: Record<string, string | string[] | unde
         </button>
       </FilterForm>
       <div className="mb-6 mt-8 flex flex-wrap items-center gap-x-4 gap-y-2" aria-live="polite">
-        <p className="text-lg font-semibold text-text">{total === 1 ? '1 obra o proyecto' : `${total} obras y proyectos`}</p>
+        <p className="text-lg font-semibold text-w-ink">{total === 1 ? '1 obra o proyecto' : `${total} obras y proyectos`}</p>
         {filtered ? (
           <WebLink href="/gestion" className={textLinkClass}>
             Quitar los filtros
@@ -103,7 +103,7 @@ async function ProjectList({ sp }: { sp: Record<string, string | string[] | unde
         ) : null}
       </div>
       {items.length ? (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((p) => (
             <li key={p.id} className="flex">
               <ProjectCard item={p} munis={munis} as="h2" />
@@ -155,7 +155,7 @@ async function Timeline({ sp }: { sp: Record<string, string | string[] | undefin
         </button>
       </FilterForm>
       <div className="mb-6 mt-8 flex flex-wrap items-center gap-x-4 gap-y-2" aria-live="polite">
-        <p className="text-lg font-semibold text-text">
+        <p className="text-lg font-semibold text-w-ink">
           {from || to ? `${total} ${total === 1 ? 'obra' : 'obras'}${from ? ` desde el ${fmtDay(from)}` : ''}${to ? ` hasta el ${fmtDay(to)}` : ''}` : 'Ordenadas de la más reciente a la más antigua.'}
         </p>
         {from || to ? (
@@ -168,29 +168,29 @@ async function Timeline({ sp }: { sp: Record<string, string | string[] | undefin
         <div className="flex flex-col gap-10">
           {months.map((m) => (
             <section key={m.key} aria-labelledby={`mes-${m.key}`}>
-              <h2 id={`mes-${m.key}`} className="mb-4 text-2xl font-bold tracking-tight text-text">
+              <h2 id={`mes-${m.key}`} className="mb-5 font-display text-w-h3 font-normal text-w-ink">
                 {m.label}
               </h2>
-              <ol className="relative flex flex-col gap-6 border-l-2 border-accent pl-6">
+              <ol className="relative flex flex-col gap-6 border-l border-w-rule-strong pl-6">
                 {m.entries.map((e) => {
                   const muni = e.data.municipalityId ? munis.get(e.data.municipalityId) : null;
                   return (
                     <li key={e.id} className="relative">
-                      <span className="absolute -left-[33px] top-1.5 h-4 w-4 rounded-full border-4 border-ivory bg-action" aria-hidden />
-                      <p className="text-[15px] font-semibold text-accent-ink">
+                      <span className="absolute -left-[30px] top-1.5 h-3 w-3 bg-w-mark" aria-hidden />
+                      <p className="text-[15px] font-semibold text-w-olive-ink">
                         <time dateTime={itemDay(e)}>{fmtDay(itemDay(e))}</time>
                       </p>
-                      <h3 className="mt-1 text-xl font-semibold leading-snug text-text">
+                      <h3 className="mt-1 font-display text-[1.375rem] leading-snug font-normal text-w-ink">
                         <WebLink href={itemPath('project', e.slug) ?? '/gestion'} className="underline-offset-4 hover:underline">
                           {e.data.title}
                         </WebLink>
                       </h3>
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[15px] text-text-2">
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[15px] text-w-ink-2">
                         <StateBadge state={e.data.state} />
                         <Badge>{PROJECT_CATEGORIES[e.data.category]}</Badge>
                         {muni ? (
                           <span className="inline-flex items-center gap-1">
-                            <MapPinIcon className="h-4 w-4 shrink-0 text-accent-ink" /> {muni}
+                            <MapPinIcon className="h-4 w-4 shrink-0 text-w-olive-ink" /> {muni}
                             {e.data.place ? ` · ${e.data.place}` : ''}
                           </span>
                         ) : null}

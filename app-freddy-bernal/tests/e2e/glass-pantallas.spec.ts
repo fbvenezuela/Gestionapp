@@ -148,12 +148,9 @@ test.describe('glass en las pantallas sueltas', () => {
     expect(nativeDialog).toBe(false);
   });
 
-  test('«No encontramos esto» y «Esta página no existe» son tarjetas de vidrio', async ({ page }) => {
+  test('«No encontramos esto» del panel es una tarjeta de vidrio; «Esta página no existe» de la web, plana', async ({ page }) => {
     await loginAs(page, 'redes@demo.test');
-    for (const [url, title] of [
-      ['/eventos/00000000-0000-4000-8000-000000000999', 'No encontramos esto'],
-      ['/esta-pagina-no-existe-prueba', 'Esta página no existe'],
-    ] as const) {
+    for (const [url, title] of [['/eventos/00000000-0000-4000-8000-000000000999', 'No encontramos esto']] as const) {
       await page.goto(url);
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
       const card = page.locator('.glass-card').filter({ has: page.getByRole('heading', { name: title }) });
@@ -164,5 +161,12 @@ test.describe('glass en las pantallas sueltas', () => {
       await fitsWidth(page, url);
       await noSerious(page, url);
     }
+    // The website's 404 (the new look of 03/12/2026: square and flat, no glass anywhere on the web).
+    const url = '/esta-pagina-no-existe-prueba';
+    await page.goto(url);
+    await expect(page.getByRole('heading', { level: 1, name: 'Esta página no existe' })).toBeVisible();
+    await expect(page.locator('main .glass-card')).toHaveCount(0);
+    await fitsWidth(page, url);
+    await noSerious(page, url);
   });
 });

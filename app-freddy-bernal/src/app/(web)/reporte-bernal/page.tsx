@@ -42,7 +42,7 @@ function EpisodeLinks({ item }: { item: WebItem<'episode'> }) {
     <ul className="flex flex-wrap gap-x-5 gap-y-1">
       {item.data.links.map((l, i) => (
         <li key={`${l.url}-${i}`}>
-          <SafeLink href={l.url} className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4">
+          <SafeLink href={l.url} className="inline-flex min-h-11 items-center font-semibold text-w-olive-ink underline decoration-1 underline-offset-4 hover:decoration-2">
             <ExternalText text={l.label} />
           </SafeLink>
         </li>
@@ -65,18 +65,18 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
       <PageIntro title={name} intro={`Programa semanal del gobernador ${site.name}.`}>
         {channel && items.length ? (
           <p className="mt-6 flex flex-wrap items-center gap-2 text-lg">
-            <a href={channel.url} rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline decoration-2 underline-offset-4">
+            <a href={channel.url} rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-w-on-deep underline decoration-1 underline-offset-4 hover:decoration-2">
               <ExternalText text={`Canal de YouTube ${channel.handle || channel.label}`} />
             </a>
           </p>
         ) : null}
       </PageIntro>
-      <Container className="pb-20">
+      <Container className="pb-20 pt-10 sm:pt-14">
         {latest ? (
           <section
             aria-labelledby="ultimo"
             className={cn(
-              'rounded-[var(--radius-card)] bg-charcoal p-5 text-on-charcoal sm:p-8',
+              'border-t-2 border-w-ink pt-8 text-w-ink',
               latest.data.youtubeId ? 'grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12' : '',
             )}
           >
@@ -86,12 +86,12 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
               </div>
             ) : null}
             <div className={cn('flex flex-col gap-3', latest.data.youtubeId ? 'lg:col-span-5' : 'max-w-3xl')}>
-              <p className="text-sm font-semibold uppercase tracking-[0.08em]">Última emisión</p>
-              <h2 id="ultimo" className="text-3xl font-bold leading-tight tracking-tight">
+              <p className="text-w-eyebrow font-semibold uppercase tracking-[0.12em] text-w-olive-ink">Última emisión</p>
+              <h2 id="ultimo" className="font-display text-w-h2 font-normal">
                 {latest.data.title}
               </h2>
-              <EpisodeMeta item={latest} className="text-on-charcoal" />
-              {latest.data.excerpt ? <p className="text-lg leading-relaxed">{latest.data.excerpt}</p> : null}
+              <EpisodeMeta item={latest} />
+              {latest.data.excerpt ? <p className="text-w-lead text-w-ink-2">{latest.data.excerpt}</p> : null}
             </div>
           </section>
         ) : null}
@@ -104,16 +104,16 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
 
         {rest.length ? (
           <section aria-labelledby="emisiones" className="mt-14">
-            <h2 id="emisiones" className="mb-6 text-[1.75rem] font-bold tracking-tight sm:text-4xl">
+            <h2 id="emisiones" className="mb-8 font-display text-w-h2 font-normal text-w-ink">
               {page === 1 ? 'Emisiones anteriores' : 'Emisiones'}
             </h2>
-            <ul className="grid gap-5 md:grid-cols-2">
+            <ul className="grid gap-4 md:grid-cols-2">
               {rest.map((e) =>
                 e ? (
                   <li key={e.id} className={cn(cardClass, 'flex flex-col gap-3 p-6')}>
-                    <h3 className="text-xl font-semibold leading-snug text-text">{e.data.title}</h3>
+                    <h3 className="font-display text-[1.375rem] leading-snug font-normal text-w-ink">{e.data.title}</h3>
                     <EpisodeMeta item={e} />
-                    {e.data.excerpt ? <p className="text-base leading-relaxed text-text-2">{e.data.excerpt}</p> : null}
+                    {e.data.excerpt ? <p className="text-base leading-relaxed text-w-ink-2">{e.data.excerpt}</p> : null}
                     <Topics topics={e.data.topics} />
                     {e.data.youtubeId ? (
                       <div className="mt-2">
@@ -129,7 +129,7 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
         ) : null}
         {!items.length && page === 1 && channel ? (
           <div className="flex flex-col items-start gap-5">
-            <p className="max-w-2xl text-lg leading-relaxed text-text">Las emisiones de {name} se publican en el canal oficial de YouTube.</p>
+            <p className="w-measure text-w-lead text-w-ink">Las emisiones de {name} se publican en el canal oficial de YouTube.</p>
             <a href={channel.url} rel="noopener noreferrer" className={buttonClass('olive')}>
               <ExternalText text="Ver las emisiones en YouTube" />
             </a>

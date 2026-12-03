@@ -55,7 +55,9 @@ describe('cada tipo de bloque', () => {
     const full = html(h(HeroBlock, { data: { title: 'T', mediaId: KEY }, ctx: { ...ctx({ [KEY]: PHOTO }), first: true } }));
     expect(full).toContain('alt="Cuadrilla en la avenida"');
     expect(full).toContain('object-position:30% 70%');
-    expect(full).toMatch(/sizes="\(min-width: 1152px\) 540px/);
+    expect(full).toMatch(/sizes="\(min-width: 1344px\) 520px/);
+    // The photo untinted in its own frame, beside the words on the deep olive: nothing is written over it.
+    expect(full).toMatch(/<div class="lg:col-span-5"><div class="relative overflow-hidden bg-w-band aspect-\[4\/3\] lg:aspect-\[4\/5\]"><img /);
     expect(full).toContain(encodeURIComponent(`/api/archivos/web/${KEY}.jpg`));
     expect(full).toMatch(/srcSet="[^"]*\/_next\/image\?url=/);
     expect(full).toContain('fetchPriority="high"');
@@ -260,7 +262,7 @@ describe('el andamio no llega al público (F1)', () => {
     expect(newsLabel(newsSnapshot.parse({ title: 'x', category: 'noticia', topics: ['Táchira', 'Deportes'] }))).toBe('Táchira');
     expect(newsLabel(newsSnapshot.parse({ title: 'x', category: 'articulo', topics: ['opinión'] }))).toBe('Opinión');
     expect(newsLabel(newsSnapshot.parse({ title: 'x', category: 'comunicado' }))).toBe('Comunicado');
-    expect(html(h(NewsCard, { item: news({ topics: ['Salud'] }) }))).toMatch(/>Salud · <time/);
+    expect(html(h(NewsCard, { item: news({ topics: ['Salud'] }) }))).toMatch(/>Salud<\/span> · <time/);
     // Topics as links to the news search (the news page); plain chips elsewhere.
     expect(html(h(Topics, { topics: ['Táchira'], linked: true }))).toContain('href="/actualidad?q=T%C3%A1chira"');
     expect(html(h(Topics, { topics: ['vialidad'] }))).toContain('Vialidad');

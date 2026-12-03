@@ -64,7 +64,7 @@ export default async function TransparencyPage({ searchParams }: { searchParams:
         title="Documentos y cifras"
         intro="Documentos de la gestión y estadísticas de la atención ciudadana."
       />
-      <Container className="pb-8">
+      <Container className="pb-8 pt-10 sm:pt-14">
         <section aria-labelledby="documentos">
           <SectionHeading id="documentos" title="Documentos" />
           <FilterForm action="/transparencia" label="Buscar documentos" search className="grid gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
@@ -76,7 +76,7 @@ export default async function TransparencyPage({ searchParams }: { searchParams:
             </button>
           </FilterForm>
           <div className="mb-2 mt-6 flex flex-wrap items-center gap-x-4 gap-y-2" aria-live="polite">
-            <p className="text-lg font-semibold text-text">{total === 1 ? '1 documento' : `${total} documentos`}</p>
+            <p className="text-lg font-semibold text-w-ink">{total === 1 ? '1 documento' : `${total} documentos`}</p>
             {searching ? (
               <WebLink href="/transparencia" className={textLinkClass}>
                 Ver todos
@@ -84,7 +84,7 @@ export default async function TransparencyPage({ searchParams }: { searchParams:
             ) : null}
           </div>
           {items.length ? (
-            <ul className="border-b border-border">
+            <ul className="border-b border-w-rule">
               {items.map((d) => (
                 <DocumentRow key={d.id} item={d} />
               ))}
@@ -98,7 +98,7 @@ export default async function TransparencyPage({ searchParams }: { searchParams:
         </section>
       </Container>
 
-      <section aria-labelledby="cifras" className="mt-12 bg-surface py-14 sm:py-20">
+      <section aria-labelledby="cifras" data-w-block="" className="w-section mt-12 bg-w-band">
         <Container>
           <SectionHeading
             id="cifras"
@@ -106,8 +106,8 @@ export default async function TransparencyPage({ searchParams }: { searchParams:
             intro="Solicitudes recibidas y atendidas por Atención ciudadana, sin datos personales."
           />
           {site.demo && hasFigures ? (
-            <p className="mb-6 flex items-start gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-base font-medium leading-relaxed text-warn">
-              <InfoIcon className="mt-1 h-4 w-4 shrink-0" />
+            <p className="mb-6 flex items-start gap-2 border-l-2 border-w-mark bg-w-surface px-4 py-3 text-base font-medium leading-relaxed text-w-ink">
+              <InfoIcon className="mt-1 h-4 w-4 shrink-0 text-w-accent-ink" />
               Cifras de ejemplo de la versión de prueba, calculadas con solicitudes inventadas.
             </p>
           ) : null}
@@ -125,7 +125,7 @@ export default async function TransparencyPage({ searchParams }: { searchParams:
             <EmptyState title="No hay solicitudes en este período." />
           )}
           <div className="mt-14">
-            <h3 className="mb-4 text-xl font-semibold text-text">Definiciones</h3>
+            <h3 className="mb-4 font-display text-w-h3 font-normal text-w-ink">Definiciones</h3>
             <StatDefinitions />
           </div>
         </Container>
