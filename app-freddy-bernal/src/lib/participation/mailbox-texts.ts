@@ -93,3 +93,7 @@ export const CONSULT_PHRASE_LABEL = 'Frase clave';
 export const CONSULT_PHRASE_HINT = 'La frase que eligió al enviar. Si su código empieza con «AC-2026-», escriba la clave de su comprobante.';
 export const CONSULT_ASKS = 'El personal le pregunta';
 export const CONSULT_ADD = 'Agregar información o pruebas';
+
+// --- The panel -----------------------------------------------------------------------------------------------------
+/** The corruption case's standing line (spec «Panel»). */
+export const COMPLAINT_STANDING_LINE = 'Nunca pida a la persona su nombre, cédula, teléfono ni dónde trabaja: pregunte por el hecho, no por la persona.';

@@ -211,6 +211,8 @@ export type CaseRequest = {
   resolutionNote: string | null; duplicateOf: string | null; mainReference: string | null; supportCount: number; isSpam: boolean;
   citizenConfirmation: 'resolved' | 'not_resolved' | null; citizenConfirmedAt: Date | null; createdAt: Date; updatedAt: Date;
   canWork: boolean; canSteer: boolean; overdue: boolean;
+  /** The mailbox of its category; whether it has a «Foto del después» this person may see (03/12/2026). */
+  mailbox: string; hasAfterPhoto: boolean;
 };
 
 export type CaseEvent = {
@@ -246,7 +248,7 @@ export async function caseDetail(sql: Sql, id: string): Promise<CaseDetail | nul
     assignee_id: string | null; assignee_name: string | null; due_at: Date | null; first_response_at: Date | null; resolved_at: Date | null;
     resolution_note: string | null; duplicate_of: string | null; main_reference: string | null; support_count: number; is_spam: boolean;
     citizen_confirmation: 'resolved' | 'not_resolved' | null; citizen_confirmed_at: Date | null; created_at: Date; updated_at: Date;
-    can_work: boolean; can_steer: boolean; overdue: boolean | null;
+    can_work: boolean; can_steer: boolean; overdue: boolean | null; mailbox: string; has_after_photo: boolean;
   }>(
     `select r.id, r.reference, r.type, r.title, r.description, r.event_date::text as event_date, r.sector, r.location_reference,
             r.lat::text as lat, r.lng::text as lng, r.location_consent, r.anonymous, r.publish_name_consent, r.linked_item_id, r.state,
@@ -256,7 +258,8 @@ export async function caseDetail(sql: Sql, id: string): Promise<CaseDetail | nul
             (select d.reference from public.requests d where d.id = r.duplicate_of) as main_reference, r.support_count, r.is_spam,
             r.citizen_confirmation, r.citizen_confirmed_at, r.created_at, r.updated_at,
             public.can_work_request(r.type, r.area_id, r.assignee_id) as can_work, public.can_steer_request(r.type) as can_steer,
-            (r.due_at < now() and r.state not in ${DONE}) as overdue
+            (r.due_at < now() and r.state not in ${DONE}) as overdue, c.mailbox,
+            exists (select 1 from public.request_after_photos ap where ap.request_id = r.id) as has_after_photo
        from public.requests r
        join public.request_categories c on c.id = r.category_id
        left join public.territories m on m.id = r.municipality_id
@@ -324,7 +327,7 @@ export async function caseDetail(sql: Sql, id: string): Promise<CaseDetail | nul
       firstResponseAt: r.first_response_at, resolvedAt: r.resolved_at, resolutionNote: r.resolution_note, duplicateOf: r.duplicate_of,
       mainReference: r.main_reference, supportCount: r.support_count, isSpam: r.is_spam, citizenConfirmation: r.citizen_confirmation,
       citizenConfirmedAt: r.citizen_confirmed_at, createdAt: r.created_at, updatedAt: r.updated_at, canWork: !!r.can_work, canSteer: !!r.can_steer,
-      overdue: !!r.overdue,
+      overdue: !!r.overdue, mailbox: r.mailbox, hasAfterPhoto: !!r.has_after_photo,
     },
     events: events.map((e) => ({ id: e.id, kind: e.kind, fromState: e.from_state, toState: e.to_state, detail: e.detail ?? {}, reason: e.reason, actorKind: e.actor_kind, actorName: e.actor_name, at: e.created_at })),
     messages: messages.map((m) => ({ id: m.id, kind: m.kind, body: m.body, authorName: m.author_name, redacted: m.redacted, at: m.created_at })),
