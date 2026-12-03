@@ -363,3 +363,133 @@
   --c-office-hazard: #f2c230;
   --c-office-go: #55c46a;
 }
+
+/* ───────────────────────── Web (the public website's new look, 03/12/2026) ─────────────────────────
+   The public website's own colour roles (--w-<role>), used only inside its frame (src/components/web/public-chrome.tsx)
+   through the w-* colours of globals.css: square and flat, deep olives as the dominant family and orange only in small
+   doses (the marks and one accent fill per screen, the «Buzones» button). Light, then dark (the phone's setting, or
+   data-theme). The brand primitives stay as above (olive #7F8630, orange #FE5A03, light orange #FD943C, ink #111111,
+   paper #FAF7EF, yellow #FFD380). Orange is never small text on white: accent-ink is the orange for text on light.
+   Every pair the website uses, with its need, is in tests/unit/web-token-pairs.ts; tests/unit/web-tokens.test.ts reads
+   these values from here and checks them (0 failures), and the three public states under colour-vision simulations.
+   The map's markers (--w-map-*) keep their light values in both modes: the map's tiles stay light. */
+:root {
+  --w-paper: #faf7ef;
+  --w-band: #f1efe4;
+  --w-surface: #ffffff;
+  --w-ink: #111111;
+  --w-ink-2: #5c5c56;
+  --w-olive-ink: #5c6123;       /* eyebrows and links on light */
+  --w-deep: #33371a;            /* the deep olive bands (the home's first band) */
+  --w-deep-hover: #3d4220;
+  --w-deepest: #1f2210;         /* the footer */
+  --w-on-deep: #ffffff;
+  --w-on-deep-2: #dadbc8;
+  --w-accent: #fe5a03;          /* the one accent fill per screen; its text is #111 */
+  --w-on-accent: #111111;
+  --w-mark: #e85002;            /* the ■ of a section and other marks (never text) */
+  --w-accent-ink: #a63a00;      /* orange text on light */
+  --w-accent-on-deep: #fd943c;  /* orange text on the deep olives */
+  --w-highlight: #ffd380;
+  --w-rule: #d9d6ca;
+  --w-rule-strong: #8a8878;     /* the edges of controls */
+  --w-rule-on-deep: #565a3a;
+  --w-line-on-deep: #5e632d;
+  --w-marquee-on-deep: #a3a866;
+  --w-focus: #5f6524;
+  --w-focus-on-deep: #ffd380;
+  --w-st-rec-fill: #ffffff;     /* Recibido: hollow «•» */
+  --w-st-rec-on: #111111;
+  --w-st-way-fill: #c79a2e;     /* En camino: ochre, hatched «→» */
+  --w-st-way-on: #111111;
+  --w-st-fix-fill: #3f4f14;     /* Arreglado: solid deep olive «✓» */
+  --w-st-fix-on: #ffffff;
+  --w-st-edge: #111111;
+  --w-danger: #b91c1c;
+  --w-banner: #22231f;          /* the test version's band */
+  --w-on-banner: #f4f2ea;
+  --w-map-rec-fill: #ffffff;
+  --w-map-rec-on: #111111;
+  --w-map-way-fill: #c79a2e;
+  --w-map-way-on: #111111;
+  --w-map-fix-fill: #3f4f14;
+  --w-map-fix-on: #ffffff;
+  --w-map-edge: #111111;
+  --w-map-tile: #f2efe9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --w-paper: #121410;
+    --w-band: #1a1d15;
+    --w-surface: #20241a;
+    --w-ink: #f1f1ec;
+    --w-ink-2: #b9b8af;
+    --w-olive-ink: #c5cc6e;
+    --w-deep: #262a14;
+    --w-deep-hover: #2e3318;
+    --w-deepest: #0e100a;
+    --w-on-deep: #ffffff;
+    --w-on-deep-2: #d6d7c4;
+    --w-accent: #ff7a33;
+    --w-on-accent: #111111;
+    --w-mark: #ff7a33;
+    --w-accent-ink: #ff9a5c;
+    --w-accent-on-deep: #fd943c;
+    --w-highlight: #ffd380;
+    --w-rule: #33372c;
+    --w-rule-strong: #7c7b70;
+    --w-rule-on-deep: #45492c;
+    --w-line-on-deep: #4a4f24;
+    --w-marquee-on-deep: #8f9452;
+    --w-focus: #d4da7f;
+    --w-focus-on-deep: #ffd380;
+    --w-st-rec-fill: #20241a;
+    --w-st-rec-on: #f1f1ec;
+    --w-st-way-fill: #a87a1e;
+    --w-st-way-on: #111111;
+    --w-st-fix-fill: #b7cc78;
+    --w-st-fix-on: #111111;
+    --w-st-edge: #d6d7c4;
+    --w-danger: #f98080;
+    --w-banner: #0e0f0c;
+    --w-on-banner: #f1f1ef;
+  }
+}
+
+:root[data-theme='dark'] {
+  --w-paper: #121410;
+  --w-band: #1a1d15;
+  --w-surface: #20241a;
+  --w-ink: #f1f1ec;
+  --w-ink-2: #b9b8af;
+  --w-olive-ink: #c5cc6e;
+  --w-deep: #262a14;
+  --w-deep-hover: #2e3318;
+  --w-deepest: #0e100a;
+  --w-on-deep: #ffffff;
+  --w-on-deep-2: #d6d7c4;
+  --w-accent: #ff7a33;
+  --w-on-accent: #111111;
+  --w-mark: #ff7a33;
+  --w-accent-ink: #ff9a5c;
+  --w-accent-on-deep: #fd943c;
+  --w-highlight: #ffd380;
+  --w-rule: #33372c;
+  --w-rule-strong: #7c7b70;
+  --w-rule-on-deep: #45492c;
+  --w-line-on-deep: #4a4f24;
+  --w-marquee-on-deep: #8f9452;
+  --w-focus: #d4da7f;
+  --w-focus-on-deep: #ffd380;
+  --w-st-rec-fill: #20241a;
+  --w-st-rec-on: #f1f1ec;
+  --w-st-way-fill: #a87a1e;
+  --w-st-way-on: #111111;
+  --w-st-fix-fill: #b7cc78;
+  --w-st-fix-on: #111111;
+  --w-st-edge: #d6d7c4;
+  --w-danger: #f98080;
+  --w-banner: #0e0f0c;
+  --w-on-banner: #f1f1ef;
+}
