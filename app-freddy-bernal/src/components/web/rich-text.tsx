@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { PencilLineIcon } from './icons';
 import type { TextNode, TextRun } from '@/lib/web/blocks';
-import { cn } from '@/lib/cn';
+import { cn } from './cn';
 import { SafeLink } from './ui';
 
 // The website's own renderer of structured text (design §3): headings, paragraphs, lists, quotes and «por completar»
@@ -52,7 +52,7 @@ export function Runs({ runs }: { runs: TextRun[] }) {
         let el: ReactNode = lines(r.text);
         if (r.italic) el = <em>{el}</em>;
         if (r.bold) el = <strong className="font-semibold">{el}</strong>;
-        if (r.href) el = <SafeLink href={r.href} className="font-medium text-accent-ink underline decoration-2 underline-offset-4">{el}</SafeLink>;
+        if (r.href) el = <SafeLink href={r.href} className="font-medium text-w-olive-ink underline decoration-1 underline-offset-4 hover:decoration-2">{el}</SafeLink>;
         return <Fragment key={i}>{el}</Fragment>;
       })}
     </>
@@ -64,10 +64,10 @@ export function Runs({ runs }: { runs: TextRun[] }) {
 export function PendingSlot({ text, className }: { text: string; className?: string }) {
   const rest = text.trim().replace(PENDING_PREFIX, '');
   return (
-    <div className={cn('my-6 flex gap-3 rounded-2xl border-2 border-dashed border-accent bg-accent-soft p-4 text-[16px] leading-relaxed text-text', className)}>
-      <PencilLineIcon className="mt-0.5 h-5 w-5 shrink-0 text-accent-ink" />
+    <div className={cn('my-6 flex gap-3 border border-dashed border-w-rule-strong bg-w-band p-4 text-[16px] leading-relaxed text-w-ink', className)}>
+      <PencilLineIcon className="mt-0.5 h-5 w-5 shrink-0 text-w-olive-ink" />
       <p>
-        <span className="font-semibold text-accent-ink">{rest ? 'Por completar · ' : 'Por completar'}</span>
+        <span className="font-semibold text-w-olive-ink">{rest ? 'Por completar · ' : 'Por completar'}</span>
         {rest}
       </p>
     </div>
@@ -78,9 +78,9 @@ function Node({ node, first }: { node: TextNode; first: boolean }) {
   switch (node.type) {
     case 'heading':
       return node.level === 2 ? (
-        <h2 className={cn('text-2xl font-bold leading-tight tracking-tight text-text sm:text-[1.75rem]', first ? '' : 'mt-10')}>{node.text}</h2>
+        <h2 className={cn('font-display text-[1.625rem] leading-tight font-normal text-w-ink sm:text-[2rem]', first ? '' : 'mt-12')}>{node.text}</h2>
       ) : (
-        <h3 className={cn('text-xl font-semibold leading-snug text-text', first ? '' : 'mt-8')}>{node.text}</h3>
+        <h3 className={cn('font-display text-[1.375rem] leading-snug font-normal text-w-ink', first ? '' : 'mt-8')}>{node.text}</h3>
       );
     case 'paragraph':
       return <p className={cn(first ? '' : 'mt-4')}>{node.runs ? <Runs runs={node.runs} /> : lines(node.text ?? '')}</p>;
@@ -98,11 +98,11 @@ function Node({ node, first }: { node: TextNode; first: boolean }) {
     }
     case 'quote':
       return (
-        <figure className={cn('border-l-4 border-action pl-5', first ? '' : 'mt-8')}>
-          <blockquote className="text-xl font-medium leading-relaxed text-text">
+        <figure className={cn('border-l-2 border-w-mark pl-5', first ? '' : 'mt-8')}>
+          <blockquote className="font-display text-[1.375rem] leading-snug font-normal text-w-ink">
             <p>{lines(node.text)}</p>
           </blockquote>
-          {node.cite ? <figcaption className="mt-2 text-base font-semibold text-text-2">{node.cite}</figcaption> : null}
+          {node.cite ? <figcaption className="mt-2 text-base font-semibold text-w-ink-2">{node.cite}</figcaption> : null}
         </figure>
       );
     case 'pending':
@@ -116,7 +116,7 @@ export function RichText({ nodes, className, preview = false }: { nodes: TextNod
   const shown = preview ? nodes : publicNodes(nodes);
   if (!shown.length) return null;
   return (
-    <div className={cn('text-[17px] leading-relaxed text-text sm:text-lg', className)}>
+    <div className={cn('w-measure text-w-body text-w-ink', className)}>
       {shown.map((n, i) => (
         <Node key={i} node={n} first={i === 0} />
       ))}

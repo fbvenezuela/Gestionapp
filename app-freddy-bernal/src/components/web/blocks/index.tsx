@@ -71,13 +71,16 @@ export function Blocks({
   preview?: boolean;
 }) {
   const visible = blocks.filter((b) => b.visible);
+  // The bands alternate (paper, the light band); a hero is the page's deep opening and does not count.
+  let n = 0;
+  const tones = visible.map((b) => (b.type === 'hero' ? 'paper' : n++ % 2 ? 'band' : 'paper'));
   return (
     <>
       {visible.map((block, i) => (
         <BlockView
           key={block.id}
           block={block}
-          ctx={{ site, media, first: i === 0, heading: h1FromHero && i === 0 && block.type === 'hero' ? 'h1' : 'h2', preview }}
+          ctx={{ site, media, first: i === 0, heading: h1FromHero && i === 0 && block.type === 'hero' ? 'h1' : 'h2', preview, tone: tones[i] }}
         />
       ))}
     </>

@@ -39,9 +39,9 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Searc
     <>
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: navLabel(site, '/actualidad', 'Noticias'), href: '/actualidad' }, { label: 'Semanario' }]} />
       <PageIntro title={site.weeklyName} intro="Ediciones semanales en formato PDF." />
-      <Container className="pb-20">
+      <Container className="pb-20 pt-10 sm:pt-14">
         {items.length ? (
-          <ul className="border-b border-border">
+          <ul className="border-b border-w-rule">
             {items.map((d) => (
               <DocumentRow key={d.id} item={d} as="h2" inCategory />
             ))}

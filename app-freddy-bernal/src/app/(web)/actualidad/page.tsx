@@ -11,7 +11,7 @@ import { NEWS_CATEGORIES, NEWS_CATEGORIES_PLURAL } from '@/lib/web/schema';
 import { pageMetadata, siteTitle } from '@/lib/web/seo';
 import { getSite } from '@/lib/web/site';
 import { navLabel } from '@/lib/web/site-settings';
-import { cn } from '@/lib/cn';
+import { cn } from '@/components/web/cn';
 
 // Noticias (design §2): news, statements, articles and interviews, with a search, the kinds, the topics and pages (GET
 // parameters: no JavaScript needed, and a search is a link). The topics are the official site's sections (Táchira,
@@ -84,7 +84,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Search 
   return (
     <>
       <PageIntro title={name} />
-      <Container className="pb-20">
+      <Container className="pb-20 pt-10 sm:pt-14">
         <FilterForm action="/actualidad" label={`Buscar en ${name.toLowerCase()}`} search className="grid gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
           <InputField id="q" name="q" type="search" label="Buscar" value={q} placeholder="Ejemplo: vialidad" />
           <SelectField id="f-categoria" name="categoria" label="Tipo" value={category} allLabel="Todo" options={CATEGORY_KEYS.map((k) => ({ value: k, label: NEWS_CATEGORIES[k] }))} />
@@ -104,8 +104,8 @@ export default async function NewsPage({ searchParams }: { searchParams: Search 
                       href={topicHref(t)}
                       aria-current={on ? 'page' : undefined}
                       className={cn(
-                        'inline-flex min-h-11 items-center rounded-full border-2 px-4 text-[15px] font-semibold',
-                        on ? 'border-text bg-text text-surface' : 'border-transparent bg-accent-soft text-accent-ink hover:border-accent',
+                        'inline-flex min-h-11 items-center border px-4 text-[15px] font-semibold',
+                        on ? 'border-w-deep bg-w-deep text-w-on-deep' : 'border-w-rule bg-w-surface text-w-olive-ink hover:border-w-olive-ink',
                       )}
                     >
                       {t}
@@ -120,7 +120,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Search 
         <div className="mb-6 mt-8 flex flex-wrap items-center gap-x-4 gap-y-2" aria-live="polite">
           {searching ? (
             <>
-              <p className="text-lg font-semibold text-text">
+              <p className="text-lg font-semibold text-w-ink">
                 {total === 1 ? '1 resultado' : `${total} resultados`}
                 {q ? ` para «${q}»` : ''}
                 {category ? ` en ${NEWS_CATEGORIES_PLURAL[category]}` : ''}
@@ -134,7 +134,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Search 
 
         {featured ? <NewsFeature item={featured} as="h2" eager /> : null}
         {list.length ? (
-          <ul className={cn('grid gap-x-10 gap-y-8 md:grid-cols-2', featured ? 'mt-10' : '')}>
+          <ul className={cn('grid gap-x-10 gap-y-8 md:grid-cols-2', featured ? 'mt-12' : '')}>
             {list.map((n) => (
               <li key={n.id}>
                 <NewsCard item={n} as="h2" />
@@ -149,11 +149,11 @@ export default async function NewsPage({ searchParams }: { searchParams: Search 
         ) : null}
         <Pagination page={page} pages={pages} hrefFor={href} label={`Páginas de ${name.toLowerCase()}`} />
 
-        <WebLink href="/actualidad/semanario" className={cn(cardClass, 'mt-14 flex items-center gap-5 p-6 hover:border-accent sm:p-8')}>
-          <BookOpenTextIcon className="h-10 w-10 shrink-0 text-accent-ink" />
+        <WebLink href="/actualidad/semanario" className={cn(cardClass, 'mt-14 flex items-center gap-5 p-6 hover:border-w-ink sm:p-8')}>
+          <BookOpenTextIcon className="h-10 w-10 shrink-0 text-w-olive-ink" />
           <span>
-            <span className="block text-xl font-semibold text-text">{site.weeklyName}</span>
-            <span className="mt-1 block text-base text-text-2">Ediciones en PDF.</span>
+            <span className="block font-display text-w-h3 font-normal text-w-ink">{site.weeklyName}</span>
+            <span className="mt-1 block text-base text-w-ink-2">Ediciones en PDF.</span>
           </span>
         </WebLink>
       </Container>

@@ -46,7 +46,7 @@ export function NavProgress() {
   return (
     <div
       aria-hidden
-      className={`pointer-events-none fixed inset-x-0 top-0 z-50 h-1 origin-left bg-action transition-transform duration-700 ease-out motion-reduce:transition-none ${pending ? 'scale-x-75' : 'scale-x-0'}`}
+      className={`pointer-events-none fixed inset-x-0 top-0 z-50 h-1 origin-left bg-w-mark transition-transform duration-700 ease-out motion-reduce:transition-none ${pending ? 'scale-x-75' : 'scale-x-0'}`}
     />
   );
 }
