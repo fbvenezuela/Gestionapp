@@ -2,7 +2,7 @@ import { FileQuestionMarkIcon, MegaphoneIcon, MessageSquareTextIcon, SearchIcon,
 import { REQUEST_TYPE_HINT } from '@/lib/participation/input';
 import { EMERGENCY_NOTICE } from '@/lib/participation/notices';
 import { ATTENTION, newRequestHref, REPORT_HREF } from '@/lib/web/links';
-import { cn } from '@/lib/cn';
+import { cn } from './cn';
 import { cardClass, Container, SectionHeading, textLinkClass, WebLink } from './ui';
 
 // The big accesses to citizen attention (the brief's «cuatro accesos grandes» and design §2): «Hacer un reporte» in the

@@ -1,6 +1,6 @@
 import { ArrowRightIcon } from '../icons';
 import { safeHref } from '@/lib/web/blocks';
-import { cn } from '@/lib/cn';
+import { cn } from '../cn';
 import { Figure, MediaImage, photoOf } from '../media';
 import { isPendingText, PendingSlot, publicNodes, RichText } from '../rich-text';
 import { buttonClass, Container, SectionHeading, WebLink } from '../ui';

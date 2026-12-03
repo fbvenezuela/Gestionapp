@@ -5,7 +5,7 @@ import { DOCUMENT_CATEGORIES, NEWS_CATEGORIES, PROJECT_CATEGORIES, PROJECT_STATE
 import { dayOf, fmtBytes, fmtDay, fmtNumber } from '@/lib/web/format';
 import { itemPath } from '@/lib/web/routes';
 import { publicFileUrl } from '@/lib/storage/buckets';
-import { cn } from '@/lib/cn';
+import { cn } from './cn';
 import { MediaImage, photoOf } from './media';
 import { Badge, cardClass, WebLink } from './ui';
 

@@ -3,7 +3,7 @@ import { ATTENTION } from '@/lib/web/links';
 import { withQuery } from '@/lib/web/params';
 import type { FrozenMedia } from '@/lib/web/public';
 import { indicatorShown, noticeActive } from '@/lib/web/schema';
-import { cn } from '@/lib/cn';
+import { cn } from '../cn';
 import { DocumentRow, EpisodeMeta, NewsCard, NewsFeature, ProjectCard, type MuniNames } from '../cards';
 import { ChannelPills, PendingAccountsNote, orderedChannels } from '../channels';
 import { MediaImage, PhotoPlaceholder, photoOf } from '../media';

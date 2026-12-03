@@ -343,6 +343,10 @@ textarea {
    (the yellow one on the deep olive bands, marked .w-on-deep), nothing at 700 (bold runs and table heads at 600), and
    the reveal of the blocks below the first screen (src/components/web/reveal.tsx): only while it waits for JavaScript's
    IntersectionObserver to see it, never without JavaScript and never with «reducir movimiento». */
+html:has(.web-frame) {
+  /* The sticky 64 px header never covers what the keyboard focuses or an anchor jumps to. */
+  scroll-padding-top: 5rem;
+}
 .web-frame :focus-visible {
   outline-color: var(--w-focus);
 }

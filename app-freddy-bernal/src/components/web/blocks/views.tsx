@@ -5,7 +5,7 @@ import { indicatorShown, noticeActive, NOTICE_CATEGORIES } from '@/lib/web/schem
 import { REQUEST_TYPE_LABEL, type RequestType } from '@/lib/participation/input';
 import { fmtDay, fmtMoment, fmtNumber } from '@/lib/web/format';
 import { ATTENTION } from '@/lib/web/links';
-import { cn } from '@/lib/cn';
+import { cn } from '../cn';
 import type { MuniNames } from '../cards';
 import { Time } from '../cards';
 import { RichText } from '../rich-text';

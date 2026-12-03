@@ -9,7 +9,7 @@ import { pageParam, withQuery } from '@/lib/web/params';
 import { pageMetadata } from '@/lib/web/seo';
 import { getSite } from '@/lib/web/site';
 import { navLabel } from '@/lib/web/site-settings';
-import { cn } from '@/lib/cn';
+import { cn } from '@/components/web/cn';
 
 // The weekly program (design §2, docs/diagnostico.md problem 2): every broadcast with its date, topics and links; the
 // video loads only when tapped (youtube-nocookie.com, src/components/web/lite-youtube.tsx), and the channel is the one

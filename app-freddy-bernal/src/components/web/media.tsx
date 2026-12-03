@@ -2,7 +2,7 @@ import { getImageProps } from 'next/image';
 import { ImageIcon } from './icons';
 import type { FrozenMedia } from '@/lib/web/public';
 import { publicFileUrl } from '@/lib/storage/buckets';
-import { cn } from '@/lib/cn';
+import { cn } from './cn';
 
 // Photos of the media library on the public website (design §1, §2): next/image (AVIF/WebP of the right size, lazy
 // below the fold) with the alternative text the library requires, the focal point the editor chose as the crop's center

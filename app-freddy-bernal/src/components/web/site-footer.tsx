@@ -1,71 +1,112 @@
-import { ArrowUpRightIcon } from './icons';
+import { BrandLogo } from '@/components/brand/brand-logo';
+import { DOOR_MAILBOXES, MAILBOX_NAME } from '@/lib/participation/mailboxes';
+import { EMERGENCY_NOTICE } from '@/lib/participation/notices';
 import type { Site } from '@/lib/web/site-settings';
 import { currentYear } from '@/lib/web/format';
-import { EMERGENCY_NOTICE } from '@/lib/participation/notices';
-import { ATTENTION, REPORT_HREF } from '@/lib/web/links';
-import { PendingAccountsNote } from './channels';
+import { ROAD_MAP_PATH } from '@/lib/web/home-road';
+import { ATTENTION } from '@/lib/web/links';
+import { PendingAccountsNote, orderedChannels } from './channels';
+import { DoorLink } from './door-link';
+import { ArrowUpRightIcon, TriangleAlertIcon } from './icons';
 import { NavList } from './nav-list';
-import { ButtonLink, Container, WebLink } from './ui';
+import { WebLink } from './ui';
 
-// The footer (design §2, docs/diagnostico.md problems 3 and 7): the official channels from the one list of the site's
-// settings (in production only the verified ones; the test version also shows the ones still to confirm, with one line
-// that says so), the legal
-// pages, a year that changes by itself, «not an emergency service» (the one legal text of src/lib/participation/notices.ts,
-// the same words as the forms, the receipt and the emails) and the staff's door to the panel.
+// The footer (the new look, 03/12/2026), on the deepest olive: the name (or the logo's white version), the invitation to
+// the three mailboxes with their names as doors, three columns (the sections; the official channels, from the one list
+// of the site's settings: in production only the verified ones, the test version also the ones still to confirm, with
+// one line that says so; and «Atención»: consult a request, the attended cases, the road map and «not an emergency
+// service», the one legal text of src/lib/participation/notices.ts), the legal pages, a year that changes by itself,
+// the staff's door to the panel and the demo's text.
 
-const footLink = 'inline-flex min-h-11 items-center text-[15px] text-on-charcoal underline-offset-4 hover:underline focus-visible:outline-on-charcoal';
+const link = 'inline-flex min-h-11 items-center text-[15px] text-w-on-deep underline-offset-4 hover:underline';
+const colTitle = 'mb-3 text-w-eyebrow font-semibold uppercase tracking-[0.12em] text-w-on-deep-2';
 
 export function SiteFooter({ site }: { site: Site }) {
-  const channels = [...(site.youtube ? [site.youtube] : []), ...site.accounts.filter((a) => a.url !== site.youtube?.url)];
+  const channels = orderedChannels(site);
   return (
-    <footer className="mt-auto bg-charcoal text-on-charcoal">
-      <Container className="grid gap-10 py-14 md:grid-cols-12">
-        <div className="md:col-span-5">
-          <p className="text-2xl font-bold tracking-tight">{site.name}</p>
-          <p className="mt-1 text-base">{site.title}</p>
-          {site.about ? <p className="mt-4 max-w-md text-[15px] leading-relaxed">{site.about}</p> : null}
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href={REPORT_HREF} variant="action" size="sm" className="focus-visible:outline-on-charcoal">
-              Hacer un reporte
-            </ButtonLink>
-            <ButtonLink href={ATTENTION.lookup} variant="light" size="sm" className="focus-visible:outline-on-charcoal">
-              Consultar mi solicitud
-            </ButtonLink>
+    <footer className="w-on-deep mt-auto bg-w-deepest text-w-on-deep">
+      <div className="w-wrap py-14 lg:py-20">
+        <BrandLogo
+          identity={site.identity}
+          name={site.name}
+          title={site.title}
+          surface="dark"
+          className="text-w-on-deep"
+          titleClassName="mt-1 text-base font-medium leading-snug text-w-on-deep-2"
+        />
+        {site.slogan ? <p className="mt-3 max-w-xl text-base text-w-on-deep-2">{site.slogan}</p> : null}
+
+        <div className="mt-10 border-t border-w-rule-on-deep pt-8">
+          <p className="max-w-2xl text-w-lead text-w-on-deep">¿Necesita ayuda, vio una vía dañada o quiere denunciar corrupción? Use los buzones.</p>
+          <ul aria-label="Buzones" className="mt-3 flex flex-col gap-x-8 sm:flex-row sm:flex-wrap">
+            {DOOR_MAILBOXES.map((id) => (
+              <li key={id}>
+                <DoorLink door={id} className="inline-flex min-h-11 items-center gap-2 font-display text-xl text-w-on-deep underline decoration-1 underline-offset-4 hover:decoration-2">
+                  {MAILBOX_NAME[id]}
+                </DoorLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-12 grid gap-10 md:grid-cols-3">
+          <nav aria-label="Mapa del sitio">
+            <h2 className={colTitle}>Secciones</h2>
+            <NavList items={site.navigation} variant="footer" />
+          </nav>
+
+          <div>
+            <h2 className={colTitle}>Canales oficiales</h2>
+            {channels.length ? (
+              <ul className="flex flex-col gap-1">
+                {/* Each account on its own line, however long its name. */}
+                {channels.map((c) => (
+                  <li key={c.url} className="flex flex-col items-start">
+                    <a href={c.url} rel="noopener noreferrer nofollow" className={`${link} flex-wrap gap-x-1.5 wrap-anywhere`}>
+                      <span className="font-semibold">{c.networkLabel}</span>
+                      {c.handle ? <span>{c.handle}</span> : null}
+                      {c.verified ? <span className="sr-only">(verificada)</span> : null}
+                      <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <PendingAccountsNote channels={channels} demo={site.demo} className="mt-3 max-w-xs text-w-on-deep-2" />
+            <WebLink href="/canales" className={`${link} mt-2 font-semibold underline`}>
+              Cómo identificar las cuentas oficiales
+            </WebLink>
           </div>
-          <p className="mt-6 max-w-md text-[15px] font-medium leading-relaxed">{EMERGENCY_NOTICE}</p>
-        </div>
 
-        <nav aria-label="Mapa del sitio" className="md:col-span-3">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.08em]">Secciones</h2>
-          <NavList items={site.navigation} variant="footer" />
-        </nav>
-
-        <div className="md:col-span-4">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.08em]">Canales oficiales</h2>
-          {channels.length ? (
-            <ul className="flex flex-col gap-2">
-              {/* Each account on its own line, however long its name. */}
-              {channels.map((c) => (
-                <li key={c.url} className="flex flex-col items-start">
-                  <a href={c.url} rel="noopener noreferrer nofollow" className={`${footLink} flex-wrap gap-x-1.5 wrap-anywhere`}>
-                    <span className="font-semibold">{c.networkLabel}</span>
-                    {c.handle ? <span>{c.handle}</span> : null}
-                    {c.verified ? <span className="sr-only">(verificada)</span> : null}
-                    <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
-                  </a>
-                </li>
-              ))}
+          <div>
+            <h2 className={colTitle}>Atención</h2>
+            <ul className="flex flex-col gap-1">
+              <li>
+                <WebLink href={ATTENTION.lookup} className={link}>
+                  Consultar mi solicitud
+                </WebLink>
+              </li>
+              <li>
+                <WebLink href={ATTENTION.attended} className={link}>
+                  Casos atendidos
+                </WebLink>
+              </li>
+              <li>
+                <WebLink href={ROAD_MAP_PATH} className={link}>
+                  Mapa de vías
+                </WebLink>
+              </li>
             </ul>
-          ) : null}
-          <PendingAccountsNote channels={channels} demo={site.demo} className="mt-3 max-w-xs" />
-          <WebLink href="/canales" className={`${footLink} mt-2 font-semibold underline`}>
-            Cómo identificar las cuentas oficiales
-          </WebLink>
+            <p className="mt-4 flex max-w-sm items-start gap-2 text-[15px] leading-relaxed text-w-on-deep-2">
+              <TriangleAlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-w-accent-on-deep" />
+              {EMERGENCY_NOTICE}
+            </p>
+          </div>
         </div>
-      </Container>
+      </div>
 
-      <div className="border-t border-on-charcoal/25">
-        <Container className="flex flex-col gap-3 py-6 text-[15px] md:flex-row md:flex-wrap md:items-center md:gap-x-6">
+      <div className="border-t border-w-rule-on-deep">
+        <div className="w-wrap flex flex-col gap-3 py-6 text-[15px] md:flex-row md:flex-wrap md:items-center md:gap-x-6">
           <p>
             © {currentYear()} {site.name}. Todos los derechos reservados.
           </p>
@@ -73,18 +114,18 @@ export function SiteFooter({ site }: { site: Site }) {
             <ul className="flex flex-wrap gap-x-5">
               {site.legal.map((l) => (
                 <li key={l.path}>
-                  <WebLink href={l.path} className={footLink}>
+                  <WebLink href={l.path} className={link}>
                     {l.label}
                   </WebLink>
                 </li>
               ))}
             </ul>
           ) : null}
-          <WebLink href="/panel" className={`${footLink} md:ml-auto`}>
+          <WebLink href="/panel" className={`${link} md:ml-auto`}>
             Acceso del personal
           </WebLink>
-          {site.demo ? <p className="w-full text-sm">{site.demoBanner}</p> : null}
-        </Container>
+          {site.demo ? <p className="w-full text-sm text-w-on-deep-2">{site.demoBanner}</p> : null}
+        </div>
       </div>
     </footer>
   );

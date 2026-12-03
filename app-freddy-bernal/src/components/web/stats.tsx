@@ -1,7 +1,7 @@
 import type { PublicStats } from '@/lib/web/participation';
 import { CITIZEN_STATE_LABEL, REQUEST_TYPE_LABEL, type RequestState, type RequestType } from '@/lib/participation/input';
 import { fmtDay, fmtHours, fmtNumber } from '@/lib/web/format';
-import { cn } from '@/lib/cn';
+import { cn } from './cn';
 import { cardClass } from './ui';
 
 // The public figures of citizen attention (design §5, /transparencia): each with its written definition, no data of any

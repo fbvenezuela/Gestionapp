@@ -7,7 +7,7 @@ import { ANTI_FRAUD_NOTICE, EMERGENCY_NOTICE } from '@/lib/participation/notices
 import { ATTENTION, newRequestHref } from '@/lib/web/links';
 import { pageMetadata } from '@/lib/web/seo';
 import { getSite } from '@/lib/web/site';
-import { cn } from '@/lib/cn';
+import { cn } from '@/components/web/cn';
 
 // The directory of official channels (design §2, docs/diagnostico.md problem 3): ONE list, the same as the footer's and
 // the structured data's. In production only verified accounts; the test version also shows the ones still to confirm,

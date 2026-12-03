@@ -1,6 +1,6 @@
 import { ArrowUpRightIcon, BadgeCheckIcon, InfoIcon } from './icons';
 import type { PublicChannel, Site } from '@/lib/web/site-settings';
-import { cn } from '@/lib/cn';
+import { cn } from './cn';
 import { Badge, cardClass } from './ui';
 
 // The official channels, from the ONE list of the site's settings (docs/diagnostico.md problem 3): the same in the

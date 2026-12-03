@@ -11,7 +11,7 @@ import { NEWS_CATEGORIES, NEWS_CATEGORIES_PLURAL } from '@/lib/web/schema';
 import { pageMetadata, siteTitle } from '@/lib/web/seo';
 import { getSite } from '@/lib/web/site';
 import { navLabel } from '@/lib/web/site-settings';
-import { cn } from '@/lib/cn';
+import { cn } from '@/components/web/cn';
 
 // Noticias (design §2): news, statements, articles and interviews, with a search, the kinds, the topics and pages (GET
 // parameters: no JavaScript needed, and a search is a link). The topics are the official site's sections (Táchira,

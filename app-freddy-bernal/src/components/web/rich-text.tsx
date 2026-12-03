@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { PencilLineIcon } from './icons';
 import type { TextNode, TextRun } from '@/lib/web/blocks';
-import { cn } from '@/lib/cn';
+import { cn } from './cn';
 import { SafeLink } from './ui';
 
 // The website's own renderer of structured text (design §3): headings, paragraphs, lists, quotes and «por completar»

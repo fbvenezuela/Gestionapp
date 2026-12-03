@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { InboxIcon } from './icons';
-import { cn } from '@/lib/cn';
+import { cn } from './cn';
 import { Container, WebLink } from './ui';
 
 // Empty states, breadcrumbs and pagination of the public pages: an empty section says so plainly (and what to do), never
