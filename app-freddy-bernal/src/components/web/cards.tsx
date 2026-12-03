@@ -65,19 +65,19 @@ export function NewsCard({
   const photo = withPhoto ? photoOf(item.media, d.coverId) : null;
   const framed = withPhoto && (!!photo || preview);
   return (
-    <article className={cn('relative flex flex-col gap-2', framed ? '' : 'border-t border-border pt-5')}>
+    <article className={cn('relative flex flex-col gap-2', framed ? '' : 'border-t border-w-rule pt-5')}>
       {framed ? (
-        <MediaImage media={photo} sizes="(min-width: 768px) 540px, 100vw" className="mb-3 aspect-[16/9] rounded-[var(--radius-card)]" placeholder={preview} />
+        <MediaImage media={photo} sizes="(min-width: 768px) 540px, 100vw" className="mb-3 aspect-[16/9]" placeholder={preview} />
       ) : null}
-      <p className="text-sm font-semibold text-accent-ink">
-        {newsLabel(d)} · <Time day={itemDay(item)} />
+      <p className="text-sm text-w-ink-2">
+        <span className="font-semibold text-w-olive-ink">{newsLabel(d)}</span> · <Time day={itemDay(item)} />
       </p>
-      <H className="text-xl font-semibold leading-snug text-text">
+      <H className="font-display text-[1.375rem] leading-snug font-normal text-w-ink">
         <WebLink href={itemPath('news', item.slug) ?? '/actualidad'} className={stretched}>
           {d.title}
         </WebLink>
       </H>
-      {d.excerpt ? <p className="line-clamp-3 text-base leading-relaxed text-text-2">{d.excerpt}</p> : null}
+      {d.excerpt ? <p className="line-clamp-3 text-base leading-relaxed text-w-ink-2">{d.excerpt}</p> : null}
     </article>
   );
 }
@@ -88,21 +88,21 @@ export function NewsFeature({ item, as: H = 'h3', eager = false, preview = false
   const photo = photoOf(item.media, d.coverId);
   const framed = !!photo || preview;
   return (
-    <article className={cn(cardClass, 'relative grid overflow-hidden', framed ? 'md:grid-cols-2' : '')}>
+    <article className={cn('relative grid border-t-2 border-w-ink pt-6', framed ? 'gap-6 md:grid-cols-2 md:gap-10' : '')}>
       {framed ? (
         <MediaImage media={photo} sizes="(min-width: 768px) 560px, 100vw" className="aspect-[16/10] md:aspect-auto md:min-h-80" eager={eager} placeholder={preview} />
       ) : null}
-      <div className={cn('flex flex-col gap-3 p-6 sm:p-8', framed ? '' : 'max-w-3xl lg:p-10')}>
-        <p className="text-sm font-semibold text-accent-ink">
-          {newsLabel(d)} · <Time day={itemDay(item)} />
+      <div className={cn('flex flex-col gap-3', framed ? 'md:py-2' : 'max-w-3xl')}>
+        <p className="text-sm text-w-ink-2">
+          <span className="font-semibold text-w-olive-ink">{newsLabel(d)}</span> · <Time day={itemDay(item)} />
         </p>
-        <H className="text-2xl font-bold leading-tight tracking-tight text-text sm:text-3xl">
+        <H className="font-display text-w-h3 font-normal text-w-ink">
           <WebLink href={itemPath('news', item.slug) ?? '/actualidad'} className={stretched}>
             {d.title}
           </WebLink>
         </H>
-        {d.excerpt ? <p className="text-lg leading-relaxed text-text-2">{d.excerpt}</p> : null}
-        <p className="mt-auto inline-flex items-center gap-2 pt-2 font-semibold text-accent-ink" aria-hidden>
+        {d.excerpt ? <p className="text-w-lead text-w-ink-2">{d.excerpt}</p> : null}
+        <p className="mt-auto inline-flex items-center gap-2 pt-2 font-semibold text-w-olive-ink" aria-hidden>
           Leer la nota <ArrowRightIcon className="h-4 w-4 shrink-0" />
         </p>
       </div>
@@ -121,11 +121,11 @@ export function StateBadge({ state }: { state: keyof typeof PROJECT_STATES }) {
 export function Progress({ progress }: { progress: NonNullable<Snapshot<'project'>['progress']> }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-sm font-semibold text-text">{fmtNumber(progress.percent)} % de avance</p>
-      <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-        <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, Math.max(0, progress.percent))}%` }} />
+      <p className="text-sm font-semibold text-w-ink">{fmtNumber(progress.percent)} % de avance</p>
+      <div className="h-1.5 overflow-hidden bg-w-band" aria-hidden>
+        <div className="h-full bg-w-deep" style={{ width: `${Math.min(100, Math.max(0, progress.percent))}%` }} />
       </div>
-      <p className="text-xs text-text-2">Fuente: {progress.source.label}</p>
+      <p className="text-xs text-w-ink-2">Fuente: {progress.source.label}</p>
     </div>
   );
 }
@@ -134,21 +134,21 @@ export function ProjectCard({ item, munis, as: H = 'h3' }: { item: WebItem<'proj
   const d = item.data;
   const muni = d.municipalityId ? munis.get(d.municipalityId) : null;
   return (
-    <article className={cn(cardClass, 'relative flex flex-col gap-3 p-6')}>
+    <article className={cn(cardClass, 'relative flex w-full flex-col gap-3 p-6 hover:border-w-rule-strong')}>
       <div className="flex flex-wrap gap-2">
         <StateBadge state={d.state} />
         <Badge>{PROJECT_CATEGORIES[d.category]}</Badge>
       </div>
-      <H className="text-xl font-semibold leading-snug text-text">
+      <H className="font-display text-[1.375rem] leading-snug font-normal text-w-ink">
         <WebLink href={itemPath('project', item.slug) ?? '/gestion'} className={stretched}>
           {d.title}
         </WebLink>
       </H>
-      {d.excerpt ? <p className="text-base leading-relaxed text-text-2">{d.excerpt}</p> : null}
+      {d.excerpt ? <p className="text-base leading-relaxed text-w-ink-2">{d.excerpt}</p> : null}
       <div className="mt-auto flex flex-col gap-3 pt-2">
         {muni || d.place ? (
-          <p className="flex items-start gap-1.5 text-sm text-text-2">
-            <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent-ink" />
+          <p className="flex items-start gap-1.5 text-sm text-w-ink-2">
+            <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-w-olive-ink" />
             <span>{[muni, d.place].filter(Boolean).join(' · ')}</span>
           </p>
         ) : null}
@@ -185,16 +185,16 @@ export function DocumentRow({ item, as: H = 'h3', preview = false, inCategory = 
     d.pages ? (d.pages === 1 ? '1 página' : `${fmtNumber(d.pages)} páginas`) : null,
   ].filter((x) => x !== null);
   return (
-    <li className="flex flex-col gap-3 border-t border-border py-5 sm:flex-row sm:items-center sm:gap-6">
+    <li className="flex flex-col gap-3 border-t border-w-rule py-5 sm:flex-row sm:items-center sm:gap-6">
       {cover ? (
-        <MediaImage media={cover} sizes="128px" className="aspect-[3/4] w-28 shrink-0 rounded-lg border border-border sm:w-32" />
+        <MediaImage media={cover} sizes="128px" className="aspect-[3/4] w-28 shrink-0 border border-w-rule sm:w-32" />
       ) : (
-        <FileTextIcon className="hidden h-8 w-8 shrink-0 text-accent-ink sm:block" />
+        <FileTextIcon className="hidden h-8 w-8 shrink-0 text-w-olive-ink sm:block" />
       )}
       <div className="min-w-0 flex-1">
-        <H className="text-lg font-semibold leading-snug text-text">{d.title}</H>
+        <H className="font-display text-xl leading-snug font-normal text-w-ink">{d.title}</H>
         {meta.length ? (
-          <p className="mt-1 text-[15px] text-text-2">
+          <p className="mt-1 text-[15px] text-w-ink-2">
             {meta.map((part, i) => (
               <Fragment key={i}>
                 {i ? ' · ' : null}
@@ -203,19 +203,19 @@ export function DocumentRow({ item, as: H = 'h3', preview = false, inCategory = 
             ))}
           </p>
         ) : null}
-        {d.excerpt ? <p className="mt-1 text-[15px] leading-relaxed text-text-2">{d.excerpt}</p> : null}
+        {d.excerpt ? <p className="mt-1 text-[15px] leading-relaxed text-w-ink-2">{d.excerpt}</p> : null}
       </div>
       {file ? (
         <a
           href={file.url}
-          className="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full border-2 border-accent bg-surface px-4 font-semibold text-text hover:bg-accent-soft sm:self-center"
+          className="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-w-control border border-w-ink px-4 font-semibold text-w-ink hover:bg-w-band sm:self-center"
         >
           <DownloadIcon className="h-4 w-4 shrink-0" />
           Ver el PDF <span className="sr-only">de «{d.title}»</span>
-          <span className="text-sm font-normal text-text-2">({fmtBytes(file.bytes)})</span>
+          <span className="text-sm font-normal text-w-ink-2">({fmtBytes(file.bytes)})</span>
         </a>
       ) : preview ? (
-        <p className="shrink-0 text-[15px] text-text-2">Archivo por subir</p>
+        <p className="shrink-0 text-[15px] text-w-ink-2">Archivo por subir</p>
       ) : null}
     </li>
   );
@@ -225,7 +225,7 @@ export function DocumentRow({ item, as: H = 'h3', preview = false, inCategory = 
 export function EpisodeMeta({ item, className }: { item: WebItem<'episode'>; className?: string }) {
   const d = item.data;
   return (
-    <p className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-text-2', className)}>
+    <p className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-w-ink-2', className)}>
       <Time day={itemDay(item)} />
       {d.minutes ? (
         <span className="inline-flex items-center gap-1">
@@ -245,7 +245,7 @@ export function Topics({ topics, linked = false }: { topics?: string[]; linked?:
       {list.map((t) => (
         <li key={t}>
           {linked ? (
-            <WebLink href={topicHref(t)} className="inline-flex min-h-11 items-center rounded-full bg-accent-soft px-4 text-[15px] font-semibold text-accent-ink hover:underline">
+            <WebLink href={topicHref(t)} className="inline-flex min-h-11 items-center border border-w-rule bg-w-surface px-4 text-[15px] font-semibold text-w-olive-ink hover:border-w-olive-ink">
               {capitalized(t)}
             </WebLink>
           ) : (

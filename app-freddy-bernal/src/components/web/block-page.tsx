@@ -34,7 +34,7 @@ export async function BlockPage({ slug, fallbackTitle }: { slug: string; fallbac
     return (
       <>
         <PageIntro title={fallbackTitle} />
-        <Container className="pb-20">
+        <Container className="py-14 sm:py-20">
           <EmptyState title="Página en preparación." />
         </Container>
       </>
@@ -45,8 +45,8 @@ export async function BlockPage({ slug, fallbackTitle }: { slug: string; fallbac
     <>
       {opensWithHero(blocks) ? null : <PageIntro title={page.data.title} intro={page.data.excerpt} />}
       <Blocks blocks={blocks} site={site} media={page.media} />
-      <Container className="pb-14 pt-4">
-        <p className="text-[15px] text-text-2">
+      <Container className="border-t border-w-rule py-8">
+        <p className="text-[15px] text-w-ink-2">
           Última actualización: <time dateTime={page.publishedAt}>{fmtDay(page.publishedAt)}</time>
         </p>
       </Container>

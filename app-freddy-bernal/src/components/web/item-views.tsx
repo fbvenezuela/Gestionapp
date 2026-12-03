@@ -5,7 +5,7 @@ import { JsonLd } from './json-ld';
 import { Figure, MediaImage, photoOf } from './media';
 import { publicNodes, RichText } from './rich-text';
 import { Breadcrumbs } from './states';
-import { Badge, boxClass, ButtonLink, Container, SafeLink, SectionHeading, WebLink } from './ui';
+import { Badge, boxClass, ButtonLink, Container, Mark, SafeLink, SectionHeading, WebLink } from './ui';
 import type { WebItem } from '@/lib/web/cache';
 import { fmtDay, fmtMoney } from '@/lib/web/format';
 import { aboutHref } from '@/lib/web/links';
@@ -53,39 +53,48 @@ export function NewsArticle({
     <>
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: section, href: '/actualidad' }, { label: d.title }]} />
       <article>
-        <Container className="max-w-4xl pb-8 pt-6 sm:pt-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.08em] text-accent-ink">
-            {topic ? (
-              <WebLink href={topicHref(topic)} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-                {newsLabel(d)}
-              </WebLink>
-            ) : (
-              newsLabel(d)
-            )}
-          </p>
-          <h1 className={`${topic ? 'mt-1' : 'mt-3'} text-[2.25rem] font-bold leading-[1.1] tracking-tight text-text sm:text-5xl`}>{d.title}</h1>
-          {d.excerpt ? <p className="mt-5 text-xl leading-relaxed text-text-2">{d.excerpt}</p> : null}
-          <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-border py-3 text-[15px] text-text-2">
-            <time dateTime={day}>{fmtDay(day, { weekday: true })}</time>
-            {d.author ? <span>Por {d.author}</span> : null}
-            {muni ? (
-              <span className="inline-flex items-center gap-1">
-                <MapPinIcon className="h-4 w-4 shrink-0 text-accent-ink" /> {muni}
-              </span>
-            ) : null}
-          </p>
-        </Container>
+        {/* The opening on the deep olive: the topic, the title, the summary and the day; the photo comes after, untinted
+            in its own frame (nothing is ever written on a photo). */}
+        <header className="w-on-deep bg-w-deep text-w-on-deep">
+          <div className="w-wrap py-10 sm:py-14 lg:py-16">
+            <div className="max-w-4xl">
+              <div className="flex items-center gap-3">
+                <Mark />
+                <p className="text-w-eyebrow font-semibold uppercase tracking-[0.12em] text-w-on-deep-2">
+                  {topic ? (
+                    <WebLink href={topicHref(topic)} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                      {newsLabel(d)}
+                    </WebLink>
+                  ) : (
+                    newsLabel(d)
+                  )}
+                </p>
+              </div>
+              <h1 className={`${topic ? 'mt-2' : 'mt-4'} text-balance font-display text-w-h1 font-normal`}>{d.title}</h1>
+              {d.excerpt ? <p className="mt-5 w-measure text-w-lead text-w-on-deep-2">{d.excerpt}</p> : null}
+              <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-w-rule-on-deep pt-4 text-[15px] text-w-on-deep-2">
+                <time dateTime={day}>{fmtDay(day, { weekday: true })}</time>
+                {d.author ? <span>Por {d.author}</span> : null}
+                {muni ? (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPinIcon className="h-4 w-4 shrink-0 text-w-accent-on-deep" /> {muni}
+                  </span>
+                ) : null}
+              </p>
+            </div>
+          </div>
+        </header>
         {cover ? (
-          <Container className="max-w-5xl">
-            <Figure media={cover} sizes="(min-width: 1024px) 976px, 100vw" frameClass="aspect-[16/9] rounded-[var(--radius-card)]" />
+          <Container className="max-w-6xl pt-8 sm:pt-12">
+            <Figure media={cover} sizes="(min-width: 1152px) 1056px, 100vw" frameClass="aspect-[16/9]" />
           </Container>
         ) : preview ? (
-          <Container className="max-w-5xl">
-            <MediaImage media={null} sizes="100vw" className="aspect-[16/7] rounded-[var(--radius-card)]" placeholder />
+          <Container className="max-w-6xl pt-8 sm:pt-12">
+            <MediaImage media={null} sizes="100vw" className="aspect-[16/7]" placeholder />
           </Container>
         ) : null}
-        {/* The text at reading width, lined up with the title above it. */}
-        <Container className={`max-w-4xl ${cover || preview ? 'py-10' : 'pb-10 pt-2'}`}>
+        {/* The text at reading width. */}
+        <Container className="py-10 sm:py-14">
           <div className="max-w-3xl">
             <RichText nodes={d.body} preview={preview} />
             {d.youtubeId ? (
@@ -97,21 +106,21 @@ export function NewsArticle({
               <ul className="mt-10 grid grid-cols-2 gap-3">
                 {gallery.map((m) => (
                   <li key={m.key}>
-                    <Figure media={m} sizes="(min-width: 768px) 360px, 50vw" frameClass="aspect-[4/3] rounded-2xl" />
+                    <Figure media={m} sizes="(min-width: 768px) 360px, 50vw" frameClass="aspect-[4/3]" />
                   </li>
                 ))}
               </ul>
             ) : null}
             {original ? (
-              <p className="mt-10 text-base text-text-2">
+              <p className="mt-10 text-base text-w-ink-2">
                 Publicado originalmente en {original.url ? <SafeLink href={original.url} className="underline underline-offset-4">{original.label}</SafeLink> : original.label}
               </p>
             ) : d.sources?.length ? (
               <section aria-labelledby="fuentes" className={`${boxClass} mt-10 p-6`}>
-                <h2 id="fuentes" className="text-lg font-semibold text-text">
+                <h2 id="fuentes" className="font-display text-xl font-normal text-w-ink">
                   Fuentes
                 </h2>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-base leading-relaxed text-text">
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-base leading-relaxed text-w-ink">
                   {d.sources.map((s, i) => (
                     <li key={`${s.label}-${i}`}>{s.url ? <SafeLink href={s.url} className="underline underline-offset-4">{s.label}</SafeLink> : s.label}</li>
                   ))}
@@ -123,9 +132,9 @@ export function NewsArticle({
                 <Topics topics={d.topics} linked />
               </div>
             ) : null}
-            <div className="mt-10 flex flex-col items-start gap-4 rounded-[var(--radius-card)] bg-accent-soft p-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-start gap-3 text-lg font-semibold text-text">
-                <MessageSquareTextIcon className="mt-0.5 h-6 w-6 shrink-0 text-accent-ink" />
+            <div className="mt-10 flex flex-col items-start gap-4 bg-w-band p-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="flex items-start gap-3 text-lg font-semibold text-w-ink">
+                <MessageSquareTextIcon className="mt-0.5 h-6 w-6 shrink-0 text-w-olive-ink" />
                 {column ? 'Observaciones sobre este artículo' : 'Observaciones sobre esta noticia'}
               </p>
               <ButtonLink href={aboutHref('news', item.slug)} variant="olive" className="shrink-0">
@@ -136,7 +145,7 @@ export function NewsArticle({
         </Container>
       </article>
       {related.length ? (
-        <section className="bg-surface py-14">
+        <section data-w-block="" className="w-section bg-w-band">
           <Container>
             <SectionHeading
               title={column ? 'Otros artículos de opinión' : 'Noticias relacionadas'}
@@ -191,40 +200,42 @@ export function ProjectFicha({ item, munis, related, preview = false }: { item: 
     <>
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Gestión y obras', href: '/gestion' }, { label: d.title }]} />
       <article>
-        <Container className="pb-8 pt-6 sm:pt-10">
-          <div className="flex flex-wrap gap-2">
-            <StateBadge state={d.state} />
-            <Badge>{PROJECT_CATEGORIES[d.category]}</Badge>
-          </div>
-          <h1 className="mt-4 max-w-4xl text-[2.25rem] font-bold leading-[1.1] tracking-tight text-text sm:text-5xl">{d.title}</h1>
-          {d.excerpt ? <p className="mt-4 max-w-3xl text-xl leading-relaxed text-text-2">{d.excerpt}</p> : null}
-        </Container>
+        <header className="w-on-deep bg-w-deep text-w-on-deep">
+          <Container className="py-10 sm:py-14 lg:py-16">
+            <div className="flex flex-wrap gap-2">
+              <StateBadge state={d.state} />
+              <Badge>{PROJECT_CATEGORIES[d.category]}</Badge>
+            </div>
+            <h1 className="mt-5 max-w-4xl text-balance font-display text-w-h1 font-normal">{d.title}</h1>
+            {d.excerpt ? <p className="mt-5 w-measure text-w-lead text-w-on-deep-2">{d.excerpt}</p> : null}
+          </Container>
+        </header>
         {cover || preview ? (
-          <Container>
-            <MediaImage media={cover} sizes="(min-width: 1152px) 1104px, 100vw" className="aspect-[16/9] rounded-[var(--radius-card)] sm:aspect-[21/9]" eager placeholder={preview} />
+          <Container className="pt-8 sm:pt-12">
+            <MediaImage media={cover} sizes="(min-width: 1344px) 1248px, 100vw" className="aspect-[16/9] sm:aspect-[21/9]" eager placeholder={preview} />
           </Container>
         ) : null}
         <Container className={`grid gap-10 lg:grid-cols-12 lg:gap-14 ${cover || preview ? 'py-12' : 'pb-12 pt-4'}`}>
           <div className="lg:col-span-7">
             {described ? (
               <>
-                <h2 className="mb-4 text-2xl font-bold tracking-tight">Descripción</h2>
+                <h2 className="mb-4 font-display text-w-h3 font-normal text-w-ink">Descripción</h2>
                 <RichText nodes={d.description} preview={preview} />
               </>
             ) : null}
             {d.youtubeId ? (
               <div className={described ? 'mt-10' : undefined}>
-                <h2 className="mb-4 text-2xl font-bold tracking-tight">Video</h2>
+                <h2 className="mb-4 font-display text-w-h3 font-normal text-w-ink">Video</h2>
                 <VideoFrame youtubeId={d.youtubeId} title={d.title} poster={cover} preview={preview} />
               </div>
             ) : null}
             {evidences.length ? (
               <div className={described || d.youtubeId ? 'mt-10' : undefined}>
-                <h2 className="mb-4 text-2xl font-bold tracking-tight">Registro fotográfico</h2>
+                <h2 className="mb-4 font-display text-w-h3 font-normal text-w-ink">Registro fotográfico</h2>
                 <ul className="grid grid-cols-2 gap-3">
                   {evidences.map((m) => (
                     <li key={m.key}>
-                      <Figure media={m} sizes="(min-width: 1024px) 320px, 50vw" frameClass="aspect-square rounded-2xl" />
+                      <Figure media={m} sizes="(min-width: 1024px) 320px, 50vw" frameClass="aspect-square" />
                     </li>
                   ))}
                 </ul>
@@ -239,7 +250,7 @@ export function ProjectFicha({ item, munis, related, preview = false }: { item: 
               {d.investment ? (
                 <Fact label="Inversión">
                   {fmtMoney(d.investment.amount, d.investment.currency)}
-                  <span className="mt-1 block text-sm text-text-2">Fuente: {d.investment.source.label}</span>
+                  <span className="mt-1 block text-sm text-w-ink-2">Fuente: {d.investment.source.label}</span>
                 </Fact>
               ) : null}
               {d.progress ? (
@@ -256,11 +267,11 @@ export function ProjectFicha({ item, munis, related, preview = false }: { item: 
                 <time dateTime={d.updatedOn ?? itemDay(item)}>{fmtDay(d.updatedOn ?? itemDay(item))}</time>
               </Fact>
             </dl>
-            <div className="rounded-[var(--radius-card)] bg-accent-soft p-6">
-              <MessageSquareTextIcon className="h-7 w-7 text-accent-ink" />
-              <h2 className="mt-3 text-lg font-semibold text-text">Observaciones sobre esta obra</h2>
-              <p className="mt-1 text-base leading-relaxed text-text">Si tiene información sobre esta obra, envíela a Atención ciudadana. Recibirá un código para hacer seguimiento.</p>
-              <ButtonLink href={aboutHref('project', item.slug)} variant="action" className="mt-5 w-full sm:w-auto">
+            <div className="bg-w-band p-6">
+              <MessageSquareTextIcon className="h-7 w-7 text-w-olive-ink" />
+              <h2 className="mt-3 font-display text-xl font-normal text-w-ink">Observaciones sobre esta obra</h2>
+              <p className="mt-1 text-base leading-relaxed text-w-ink">Si tiene información sobre esta obra, envíela a Atención ciudadana. Recibirá un código para hacer seguimiento.</p>
+              <ButtonLink href={aboutHref('project', item.slug)} variant="olive" className="mt-5 w-full sm:w-auto">
                 Enviar una observación sobre esta obra
               </ButtonLink>
             </div>
@@ -268,10 +279,10 @@ export function ProjectFicha({ item, munis, related, preview = false }: { item: 
         </Container>
       </article>
       {related.length ? (
-        <section className="bg-surface py-14">
+        <section data-w-block="" className="w-section bg-w-band">
           <Container>
             <SectionHeading title={muni ? `Otras obras en ${muni}` : 'Otras obras'} more={{ href: '/gestion', label: 'Ver todas las obras' }} />
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((p) => (
                 <li key={p.id} className="flex">
                   <ProjectCard item={p} munis={munis} />
@@ -288,8 +299,8 @@ export function ProjectFicha({ item, munis, related, preview = false }: { item: 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-sm font-semibold uppercase tracking-[0.06em] text-accent-ink">{label}</dt>
-      <dd className="mt-1 text-text">{children}</dd>
+      <dt className="text-w-eyebrow font-semibold uppercase tracking-[0.12em] text-w-olive-ink">{label}</dt>
+      <dd className="mt-1 text-w-ink">{children}</dd>
     </div>
   );
 }

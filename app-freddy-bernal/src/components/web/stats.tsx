@@ -21,9 +21,9 @@ export const STAT_DEFINITIONS = [
 function Kpi({ label, value, hint, tone = 'neutral' }: { label: string; value: string; hint?: string; tone?: 'neutral' | 'ok' | 'warn' }) {
   return (
     <div className={cn(cardClass, 'flex flex-col gap-1 p-5')}>
-      <dt className="text-[15px] font-semibold text-text-2">{label}</dt>
-      <dd className={cn('text-4xl font-bold tracking-tight tabular', tone === 'ok' ? 'text-ok' : tone === 'warn' ? 'text-warn' : 'text-text')}>{value}</dd>
-      {hint ? <dd className="text-sm text-text-2">{hint}</dd> : null}
+      <dt className="text-[15px] font-semibold text-w-ink-2">{label}</dt>
+      <dd className={cn('font-display text-w-num font-normal tabular', tone === 'ok' ? 'text-w-olive-ink' : tone === 'warn' ? 'text-w-accent-ink' : 'text-w-ink')}>{value}</dd>
+      {hint ? <dd className="text-sm text-w-ink-2">{hint}</dd> : null}
     </div>
   );
 }
@@ -33,7 +33,7 @@ function CountTable({ caption, rows }: { caption: string; rows: { label: string;
   const max = Math.max(...rows.map((r) => r.count), 1);
   return (
     <table className="w-full text-left text-base">
-      <caption className="mb-3 text-left text-lg font-semibold text-text">{caption}</caption>
+      <caption className="mb-3 text-left font-display text-xl font-normal text-w-ink">{caption}</caption>
       <thead className="sr-only">
         <tr>
           <th scope="col">Qué</th>
@@ -42,12 +42,12 @@ function CountTable({ caption, rows }: { caption: string; rows: { label: string;
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.label} className="border-t border-border">
-            <th scope="row" className="py-2.5 pr-3 font-medium text-text">
+          <tr key={r.label} className="border-t border-w-rule">
+            <th scope="row" className="py-2.5 pr-3 font-medium text-w-ink">
               {r.label}
-              <span className="mt-1 block h-1.5 rounded-full bg-accent" style={{ width: `${Math.max(4, Math.round((r.count / max) * 100))}%` }} aria-hidden />
+              <span className="mt-1 block h-1.5 bg-w-deep" style={{ width: `${Math.max(4, Math.round((r.count / max) * 100))}%` }} aria-hidden />
             </th>
-            <td className="py-2.5 text-right font-semibold tabular text-text">{fmtNumber(r.count)}</td>
+            <td className="py-2.5 text-right font-semibold tabular text-w-ink">{fmtNumber(r.count)}</td>
           </tr>
         ))}
       </tbody>
@@ -66,7 +66,7 @@ export function StatsView({ stats }: { stats: PublicStats }) {
     .sort((a, b) => b.count - a.count);
   return (
     <div className="flex flex-col gap-10">
-      <p className="text-base text-text-2">
+      <p className="text-base text-w-ink-2">
         {stats.from <= '2000-01-01' ? `Desde el inicio hasta el ${fmtDay(stats.to)}.` : `Del ${fmtDay(stats.from)} al ${fmtDay(stats.to)}.`}
       </p>
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -91,9 +91,9 @@ export function StatDefinitions() {
   return (
     <dl className="grid gap-4 md:grid-cols-2">
       {STAT_DEFINITIONS.map((d) => (
-        <div key={d.term} className="border-t border-border pt-3">
-          <dt className="font-semibold text-text">{d.term}</dt>
-          <dd className="mt-1 text-[15px] leading-relaxed text-text-2">{d.text}</dd>
+        <div key={d.term} className="border-t border-w-rule pt-3">
+          <dt className="font-semibold text-w-ink">{d.term}</dt>
+          <dd className="mt-1 text-[15px] leading-relaxed text-w-ink-2">{d.text}</dd>
         </div>
       ))}
     </dl>

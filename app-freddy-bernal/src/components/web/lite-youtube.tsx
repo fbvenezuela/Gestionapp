@@ -30,8 +30,9 @@ export function LiteYouTube({ id, title, children }: { id: string; title: string
       <div className="absolute inset-0" aria-hidden>
         {children}
       </div>
-      <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 grid h-full w-full place-items-center">
-        <span className="inline-flex items-center gap-2 rounded-full bg-action px-5 py-3 text-base font-semibold text-on-action shadow-[var(--glass-shadow-pop)] group-hover:bg-action-hover">
+      {/* The whole picture is the button, but nothing lies over it: the label sits in the corner, the poster untinted. */}
+      <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 flex h-full w-full items-end justify-start">
+        <span className="inline-flex items-center gap-2 bg-w-deep px-4 py-3 text-base font-semibold text-w-on-deep group-hover:bg-w-deep-hover">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
             <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
           </svg>

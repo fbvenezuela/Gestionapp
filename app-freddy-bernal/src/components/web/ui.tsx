@@ -206,6 +206,7 @@ export function PageIntro({
   title,
   intro,
   photo,
+  as: H = 'h1',
   children,
 }: {
   eyebrow?: string;
@@ -213,6 +214,8 @@ export function PageIntro({
   intro?: string | null;
   /** The page's photo (a MediaImage), drawn in its own frame. */
   photo?: ReactNode;
+  /** h1 (the page's opening, the default) or h2 (a hero block further down a page). */
+  as?: 'h1' | 'h2';
   children?: ReactNode;
 }) {
   return (
@@ -223,7 +226,7 @@ export function PageIntro({
             <Mark />
             {eyebrow ? <Eyebrow tone="deep">{eyebrow}</Eyebrow> : null}
           </div>
-          <h1 className="mt-5 text-balance font-display text-w-h1 font-normal">{title}</h1>
+          <H className="mt-5 text-balance font-display text-w-h1 font-normal">{title}</H>
           {intro ? <p className="mt-5 w-measure text-w-lead text-w-on-deep-2">{intro}</p> : null}
           {children}
         </div>

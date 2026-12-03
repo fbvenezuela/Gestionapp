@@ -43,8 +43,8 @@ export function ChannelCards({ channels, className }: { channels: PublicChannel[
   return (
     <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}>
       {channels.map((c) => (
-        <li key={c.url} className={cn(cardClass, 'relative flex flex-col gap-2 p-5')}>
-          <p className="flex flex-wrap items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-accent-ink">
+        <li key={c.url} className={cn(cardClass, 'relative flex flex-col gap-2 p-5 hover:border-w-rule-strong')}>
+          <p className="flex flex-wrap items-center gap-2 text-w-eyebrow font-semibold uppercase tracking-[0.12em] text-w-olive-ink">
             {c.networkLabel}
             {c.verified ? (
               <Badge tone="ok" className="gap-1 px-2 py-0.5 text-xs normal-case tracking-normal">
@@ -55,12 +55,12 @@ export function ChannelCards({ channels, className }: { channels: PublicChannel[
           <a
             href={c.url}
             rel={c.verified ? 'noopener noreferrer' : 'noopener noreferrer nofollow'}
-            className="inline-flex min-h-11 items-center gap-1 wrap-anywhere text-lg font-semibold text-text underline-offset-4 after:absolute after:inset-0 hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 wrap-anywhere font-display text-xl font-normal text-w-ink underline-offset-4 after:absolute after:inset-0 hover:underline"
           >
             {c.handle || c.label}
             <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
           </a>
-          {c.label && c.label !== c.networkLabel ? <p className="text-[15px] text-text-2">{c.label}</p> : null}
+          {c.label && c.label !== c.networkLabel ? <p className="text-[15px] text-w-ink-2">{c.label}</p> : null}
         </li>
       ))}
     </ul>
@@ -77,13 +77,13 @@ export function ChannelPills({ channels }: { channels: PublicChannel[] }) {
           <a
             href={c.url}
             rel={c.verified ? 'noopener noreferrer' : 'noopener noreferrer nofollow'}
-            className="inline-flex min-h-12 max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-3xl border border-border bg-surface px-4 py-2 text-base text-text shadow-[var(--glass-shadow)] hover:border-accent"
+            className="inline-flex min-h-12 max-w-full flex-wrap items-center gap-x-2 gap-y-1 border border-w-rule bg-w-surface px-4 py-2 text-base text-w-ink hover:border-w-ink"
           >
             <span className="font-semibold">{c.networkLabel}</span>
-            <span className="min-w-0 wrap-anywhere text-text-2">{c.handle || c.label}</span>
+            <span className="min-w-0 wrap-anywhere text-w-ink-2">{c.handle || c.label}</span>
             {c.verified ? (
               <span className="inline-flex items-center">
-                <BadgeCheckIcon className="h-4 w-4 text-ok" />
+                <BadgeCheckIcon className="h-4 w-4 text-w-olive-ink" />
                 <span className="sr-only">verificada</span>
               </span>
             ) : null}
