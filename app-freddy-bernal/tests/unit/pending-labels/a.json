@@ -1,0 +1,9 @@
+{
+  "paquete": "A",
+  "labels": [
+    {
+      "label": "También puede enviar sugerencias y reconocimientos.",
+      "why": "La portada nueva (03/12/2026) ya no tiene ese enlace: debajo de las tres puertas va «Otros trámites», plegado, con «Enviar una sugerencia» y «Enviar un reconocimiento» (src/components/web/doors.tsx). La guía «1.1 inicio» lo sigue citando hasta que se reescriban las guías."
+    }
+  ]
+}

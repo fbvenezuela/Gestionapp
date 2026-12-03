@@ -96,7 +96,7 @@ export const textLinkClass = 'font-semibold text-w-olive-ink underline decoratio
 export const textLinkOnDeepClass = 'font-semibold text-w-on-deep underline decoration-1 underline-offset-4 hover:decoration-2';
 
 const BUTTON = {
-  // The accent fill: one per screen (the «Buzones» button); its text is #111.
+  // The accent fill: one per screen (the «Buzones» button); its text is the ink (on-accent).
   action: 'bg-w-accent text-w-on-accent hover:bg-w-mark',
   // The deep olive fill: the usual primary action.
   olive: 'bg-w-deep text-w-on-deep hover:bg-w-deep-hover',

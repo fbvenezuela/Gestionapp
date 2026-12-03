@@ -38,6 +38,8 @@ const OTHER_SEGMENTS = [
   'icon-192.png', 'icon-512.png', 'google124ecda45c0fc1d3.html',
   // Copied into public/ by the postinstall (scripts/copy-wasm.mjs; git-ignored): the video checker's WebAssembly.
   'mediainfo',
+  // The client's logo files (decision 15 of 03/12/2026): public/marca/, only its README until the client sends them.
+  'marca',
 ];
 
 export const APP_SEGMENTS: ReadonlySet<string> = new Set([...PUBLIC_SEGMENTS, ...PUBLIC_FILES, ...PANEL_SEGMENTS, ...OTHER_SEGMENTS]);
