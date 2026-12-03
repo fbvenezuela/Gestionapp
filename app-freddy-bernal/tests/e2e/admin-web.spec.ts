@@ -202,8 +202,10 @@ test('el editor cambia y reordena bloques de la portada; quien aprueba lo public
   await openHomeEditor(e);
   await noSerious(e, 'editor de la portada');
   await fitsWidth(e, 'editor de la portada');
-  await e.getByRole('button', { name: /^Editar Accesos de participación/ }).click();
-  await e.getByLabel('Título del bloque').fill('Participación ciudadana (demo)');
+  // The home's first band draws the three mailboxes (the new look, 03/12/2026): its participation block is not drawn
+  // again, so the block renamed here is the figures'.
+  await e.getByRole('button', { name: /^Editar Indicadores/ }).click();
+  await e.getByLabel('Título del bloque').fill('Cifras de la gestión (demo)');
   // «Avisos de servicio» goes above «Noticias» (the keyboard keeps its focus on the moved block).
   const up = e.getByRole('button', { name: /^Subir Avisos de servicio/ });
   await up.focus();
@@ -220,14 +222,14 @@ test('el editor cambia y reordena bloques de la portada; quien aprueba lo public
   await queued(p, 'Inicio').click();
   await p.waitForURL(/\/admin\/web\/revisar\//);
   await expect(p.getByText('Orden nuevo')).toBeVisible();
-  await expect(p.getByText(/título: «Atención ciudadana» → «Participación ciudadana \(demo\)»/)).toBeVisible();
+  await expect(p.getByText(/título: «Gestión en cifras» → «Cifras de la gestión \(demo\)»/)).toBeVisible();
   await p.getByRole('button', { name: 'Publicar ahora' }).click();
   await confirmDialog(p, 'Publicar ahora');
   await expect(p.getByText('Publicado: ya se ve en la web.').first()).toBeVisible();
 
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { level: 2, name: 'Participación ciudadana (demo)' })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 2, name: 'Cifras de la gestión (demo)' })).toBeVisible();
   const order = await main.getByRole('heading', { level: 2 }).allTextContents();
   expect(order.indexOf('Avisos de servicio')).toBeGreaterThan(-1);
   expect(order.indexOf('Avisos de servicio')).toBeLessThan(order.indexOf('Últimas publicaciones'));
@@ -251,8 +253,8 @@ test('volver a una versión: el editor recupera la portada anterior, quien aprue
   await publishFromQueue(publisher.page, 'Inicio');
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { level: 2, name: 'Atención ciudadana', exact: true })).toBeVisible();
-  await expect(main.getByRole('heading', { level: 2, name: 'Participación ciudadana (demo)' })).toHaveCount(0);
+  await expect(main.getByRole('heading', { level: 2, name: 'Gestión en cifras', exact: true })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 2, name: 'Cifras de la gestión (demo)' })).toHaveCount(0);
   const order = await main.getByRole('heading', { level: 2 }).allTextContents();
   expect(order.indexOf('Últimas publicaciones')).toBeLessThan(order.indexOf('Avisos de servicio'));
 });

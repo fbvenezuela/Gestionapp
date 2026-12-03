@@ -9,16 +9,30 @@ import { PAGES, fitsWidth, noSerious } from './web-helpers';
 // (Until 19/11/2026 in web-publica.spec.ts, with the home, the news and the pages; the shared helpers are in
 // web-helpers.ts.)
 
+const DOORS = ['Buzón de ayudas', 'Reporte de vías', 'Buzón de corrupción'];
+
 test.describe('la web pública en el teléfono (360 px)', () => {
-  test('el aviso fijo de la versión de prueba, las dos acciones a la vista y el pie con el año, las legales y «Acceso del personal»', async ({ page }) => {
+  test('el aviso de la versión de prueba, la cabecera de una fila (el nombre y «Menú») y el pie con los buzones, el año, las legales y «Acceso del personal»', async ({ page }) => {
     await page.goto('/gestion');
     await expect(page.getByRole('complementary', { name: 'Versión de prueba' })).toHaveText(/Versión de prueba\. El contenido es de ejemplo\./);
     const header = page.getByRole('banner');
-    await expect(header.getByRole('link', { name: 'Hacer un reporte' })).toBeVisible();
-    await expect(header.getByRole('link', { name: 'Consultar mi solicitud' })).toBeVisible();
-    await expect(header.getByRole('link', { name: 'Hacer un reporte' })).toHaveAttribute('href', '/atencion/nueva?tipo=reporte');
-    await expect(header.getByRole('link', { name: 'Consultar mi solicitud' })).toHaveAttribute('href', '/atencion/consultar');
+    await expect(header.getByRole('link', { name: /Freddy Bernal/ })).toHaveAttribute('href', '/');
+    const menu = header.locator('summary', { hasText: 'Menú' });
+    await expect(menu).toBeVisible();
+    // The row is 64 px tall and «Menú» is a target of 44 × 44 or more.
+    await expect.poll(async () => (await header.boundingBox())?.height).toBeLessThanOrEqual(66);
+    const target = (await menu.boundingBox())!;
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
+    // The actions of the desktop's row live in the menu on a phone.
+    await expect(header.getByRole('link', { name: 'Buzones', exact: true })).toBeHidden();
+    await expect(page.getByText('Hacer un reporte')).toHaveCount(0);
     const footer = page.getByRole('contentinfo');
+    await expect(footer.getByText('¿Necesita ayuda, vio una vía dañada o quiere denunciar corrupción? Use los buzones.')).toBeVisible();
+    for (const name of DOORS) await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute('href', '/atencion/buzones');
+    for (const [name, href] of [['Consultar mi solicitud', '/atencion/consultar'], ['Casos atendidos', '/atencion/atendido'], ['Mapa de vías', '/atencion/vias/mapa']]) {
+      await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+    }
     await expect(footer).toContainText(`© ${new Date().getFullYear()} Freddy Bernal. Todos los derechos reservados.`);
     for (const name of ['Aviso de privacidad', 'Condiciones de participación', 'Accesibilidad']) await expect(footer.getByRole('link', { name })).toBeVisible();
     // The accounts nobody has confirmed yet: one line, never a mark on each.
@@ -30,6 +44,38 @@ test.describe('la web pública en el teléfono (360 px)', () => {
     await expect(footer.locator('a[href="https://x.com/FreddyBernal"]')).toHaveCount(0);
     await footer.getByRole('link', { name: 'Acceso del personal' }).click();
     await page.waitForURL(/\/entrar/);
+  });
+
+  test('la fila de la cabecera se queda arriba al bajar; el aviso de prueba se va con la página', async ({ page }) => {
+    await page.goto('/actualidad');
+    await page.mouse.wheel(0, 1600);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(800);
+    await expect.poll(async () => Math.round((await page.getByRole('banner').boundingBox())!.y)).toBe(0);
+    await expect.poll(async () => (await page.getByRole('complementary', { name: 'Versión de prueba' }).boundingBox())!.y).toBeLessThan(-40);
+  });
+
+  test('el menú, en su orden: los tres buzones (a la dirección neutra, sin decir cuál), «Consultar mi solicitud», «Otros trámites», las secciones y los canales', async ({ page }) => {
+    await page.goto('/canales');
+    await page.locator('summary', { hasText: 'Menú' }).tap();
+    const panel = page.getByRole('banner').locator('details > div');
+    await expect(panel).toBeVisible();
+    const texts = await panel.locator('h2').allTextContents();
+    expect(texts).toEqual(['Buzones', 'Otros trámites', 'Secciones', 'Canales oficiales']);
+    const doors = panel.getByRole('list', { name: 'Buzones' }).getByRole('link');
+    await expect(doors).toHaveCount(3);
+    for (const [i, name] of DOORS.entries()) {
+      await expect(doors.nth(i)).toContainText(name);
+      await expect(doors.nth(i)).toHaveAttribute('href', '/atencion/buzones');
+    }
+    await expect(panel.getByRole('link', { name: 'Consultar mi solicitud' })).toHaveAttribute('href', '/atencion/consultar');
+    for (const name of ['Reportar otro problema', 'Dejar una acotación', 'Enviar una sugerencia', 'Enviar un reconocimiento']) await expect(panel.getByRole('link', { name })).toBeVisible();
+    await fitsWidth(page, 'el menú abierto');
+    await noSerious(page, 'el menú abierto');
+    // A door: a soft navigation to the one neutral address (the mailbox is chosen only in the page's memory).
+    await doors.nth(2).tap();
+    await page.waitForURL((u) => u.pathname === '/atencion/buzones');
+    expect(page.url()).not.toMatch(/[?#]/);
+    expect(await page.title()).not.toMatch(/corrupci/i);
   });
 
   test('el menú del teléfono abre al primer toque, lleva a la sección y se cierra; Escape lo cierra', async ({ page }) => {
@@ -83,7 +129,7 @@ test.describe('la web pública en el teléfono (360 px)', () => {
     const res = await page.goto('/2019/09/3911');
     expect(res?.status()).toBe(404);
     await expect(page.getByRole('heading', { level: 1, name: 'Esta página no existe' })).toBeVisible();
-    await expect(page.getByRole('banner').getByRole('link', { name: 'Hacer un reporte' })).toBeVisible();
+    await expect(page.getByRole('banner').locator('summary', { hasText: 'Menú' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/');
     await noSerious(page, '404');
   });
@@ -165,10 +211,50 @@ test.describe('la web pública en una computadora', () => {
     await expect(bar).toBeVisible();
     await expect(bar.getByRole('link', { name: 'Gestión' })).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('summary', { hasText: 'Menú' })).toBeHidden();
+    // The actions' row: «Consultar mi solicitud» and «Buzones» (the one accent fill, to the neutral address).
+    const header = page.getByRole('banner');
+    await expect(header.getByRole('link', { name: 'Consultar mi solicitud' })).toHaveAttribute('href', '/atencion/consultar');
+    await expect(header.getByRole('link', { name: 'Buzones', exact: true })).toHaveAttribute('href', '/atencion/buzones');
     for (const [path] of PAGES) {
       await page.goto(path);
       await noSerious(page, `escritorio ${path}`);
       await fitsWidth(page, `escritorio ${path}`);
+    }
+  });
+
+  test('desde 1200 px, dos filas: la de acciones se queda arriba al bajar y la de secciones se va con la página', async ({ page }) => {
+    await page.goto('/actualidad');
+    const bar = page.getByRole('navigation', { name: 'Principal' });
+    await page.mouse.wheel(0, 1400);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
+    await expect.poll(async () => Math.round((await page.getByRole('banner').boundingBox())!.y)).toBe(0);
+    await expect.poll(async () => (await bar.boundingBox())!.y).toBeLessThan(0);
+  });
+
+  test('con nueve secciones, ni la fila de acciones ni la de secciones se salen a 1200, 1280, 1366 y 1440 px', async ({ page }) => {
+    for (const width of [1200, 1280, 1366, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      // A ninth section (the site's settings allow up to twelve): a copy of the last one with a long name.
+      await page.evaluate(() => {
+        const list = document.querySelector('nav[aria-label="Principal"] ul')!;
+        const ninth = list.lastElementChild!.cloneNode(true) as HTMLElement;
+        ninth.querySelector('a')!.textContent = 'Participación ciudadana (prueba)';
+        list.appendChild(ninth);
+      });
+      const links = page.getByRole('navigation', { name: 'Principal' }).getByRole('link');
+      await expect(links).toHaveCount(9);
+      for (const box of await links.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))) {
+        expect(box.right, `${width}: una sección se sale`).toBeLessThanOrEqual(width);
+      }
+      // The actions' row stays one row of 64 px, with both actions inside the screen.
+      const header = page.getByRole('banner');
+      expect(Math.round((await header.boundingBox())!.height), `${width}: la fila de acciones`).toBeLessThanOrEqual(65);
+      for (const name of ['Consultar mi solicitud', 'Buzones']) {
+        const b = (await header.getByRole('link', { name, exact: true }).boundingBox())!;
+        expect(b.x + b.width, `${width}: ${name}`).toBeLessThanOrEqual(width);
+      }
+      await fitsWidth(page, `${width} px con nueve secciones`);
     }
   });
 });
