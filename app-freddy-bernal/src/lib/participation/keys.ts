@@ -108,3 +108,12 @@ export function networkOf(ip: string): string {
 export function ipKey(ip: string, cfg?: PepperConfig): string {
   return hmac('ip', networkOf(ip), cfg);
 }
+
+/**
+ * The «device» half of the rate limit without a device cookie (decision 6 of 03/12/2026: no fb_dispositivo under
+ * /atencion): the HMAC of what the call is about, never of the person: a send's own key (a form counts against itself),
+ * a case's code (its consultation), or the network when there is nothing else. The network half (ipKey) stays.
+ */
+export function scopeKey(scope: string, cfg?: PepperConfig): string {
+  return hmac('scope', scope, cfg);
+}

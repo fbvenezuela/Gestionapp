@@ -11,9 +11,9 @@ const R = {} as Record<'agua' | 'vial' | 'pet' | 'den', Sub>;
 beforeAll(async () => {
   t = await makeWebTestDb();
   R.agua = await submit(t, { category: 'agua', contact: true, sector: 'Sector A (prueba)', lat: 7.70001, lng: -72.30001, title: 'Tubería rota en la vereda (prueba)' });
-  R.vial = await submit(t, { category: 'vialidad', contact: true, sector: 'Sector B (prueba)' });
-  R.pet = await submit(t, { type: 'peticion', category: 'otros', sector: 'Sector C (prueba)' });
-  R.den = await submit(t, { type: 'denuncia', category: 'seguridad', contact: true, sector: 'Sector D (prueba)', description: 'Relato de la denuncia, privado de punta a punta (prueba).' });
+  R.vial = await submit(t, { category: 'via-huecos', contact: true, sector: 'Sector B (prueba)' });
+  R.pet = await submit(t, { type: 'peticion', category: 'ayuda-otra', sector: 'Sector C (prueba)' });
+  R.den = await submit(t, { type: 'denuncia', category: 'corrupcion-otro-hecho', contact: true, sector: 'Sector D (prueba)', description: 'Relato de la denuncia, privado de punta a punta (prueba).' });
 }, 120_000);
 
 const fails = async (p: Promise<unknown>, msg?: RegExp) => {
@@ -35,8 +35,8 @@ let n = 0;
 const fresh = (o: Parameters<typeof submit>[1] = {}) => submit(t, { sector: `Sector suelto ${++n} (prueba)`, ...o });
 
 describe('quién lee cada solicitud (D-92, D-93)', () => {
-  it('la coordinación, todas (denuncias incluidas); el operador de denuncias, solo las denuncias', async () => {
-    expect(await visible('coordinator')).toEqual(new Set(Object.values(R).map((r) => r.id)));
+  it('la coordinación, todas menos las denuncias; el operador de denuncias, solo las denuncias (buzones, decisión 2)', async () => {
+    expect(await visible('coordinator')).toEqual(new Set([R.agua.id, R.vial.id, R.pet.id]));
     expect(await visible('complaints')).toEqual(new Set([R.den.id]));
   });
 
@@ -136,7 +136,7 @@ describe('el contacto de la persona', () => {
 
 describe('estados (la máquina de estados vive en la base)', () => {
   it('sigue el camino; el motivo es obligatorio donde corresponde; reabrir deja constancia', async () => {
-    const x = await fresh({ type: 'peticion', category: 'otros' });
+    const x = await fresh({ type: 'peticion', category: 'ayuda-otra' });
     const to = (state: string, reason: string | null = null, note: string | null = null) => call('coordinator', 'set_request_state', [x.id, state, reason, note]);
     await to('en_revision');
     await fails(to('resuelto', 'Hecho.'), /De «En revisión» no se pasa a «Resuelto»/);
@@ -187,7 +187,7 @@ describe('estados (la máquina de estados vive en la base)', () => {
 
 describe('asignar', () => {
   it('la coordinación asigna área y persona; el caso queda «asignado» con su historia', async () => {
-    const x = await fresh({ type: 'peticion', category: 'otros' });
+    const x = await fresh({ type: 'peticion', category: 'ayuda-otra' });
     await call('coordinator', 'assign_request', [x.id, t.area.b, t.idOf('areaB'), 'Le toca a vialidad (prueba).']);
     expect(await req(x.id)).toMatchObject({ state: 'asignado', area_id: t.area.b, assignee_id: t.idOf('areaB') });
     const ev = await sys<{ kind: string }>(`select kind from public.request_events where request_id = $1 order by created_at, kind`, [x.id]);
@@ -205,8 +205,10 @@ describe('asignar', () => {
     await fails(call('areaA', 'set_request_due', [x.id, new Date(Date.now() + 86_400_000), null]), /fecha comprometida la pone/);
   });
 
-  it('una denuncia no se le asigna a un responsable de área; el operador de denuncias se la asigna a sí mismo', async () => {
-    await fails(call('coordinator', 'assign_request', [R.den.id, t.area.a, t.idOf('areaA')]), /la atienden solo el operador de denuncias o la coordinación/);
+  it('una denuncia no se le asigna a un responsable de área ni a la coordinación; el operador de denuncias se la asigna a sí mismo', async () => {
+    await fails(call('coordinator', 'assign_request', [R.den.id, t.area.a, t.idOf('areaA')]), /No encontramos esa solicitud/);
+    await fails(call('complaints', 'assign_request', [R.den.id, null, t.idOf('areaA')]), /la atiende solo el operador de denuncias/);
+    await fails(call('complaints', 'assign_request', [R.den.id, null, t.idOf('coordinator')]), /la atiende solo el operador de denuncias/);
     await call('complaints', 'assign_request', [R.den.id, null, t.idOf('complaints')]);
     expect(await req(R.den.id)).toMatchObject({ assignee_id: t.idOf('complaints'), state: 'asignado' });
   });
@@ -300,7 +302,7 @@ describe('«Lo atendido» en la web', () => {
     expect(pub).toContainEqual(expect.objectContaining({ public_summary: 'Se reparó la tubería del sector (prueba).', display_name: 'M. P.' }));
     await fails(t.anon((sql) => sql.query(`select request_id from public.attended_publications`)), /permission denied/);
 
-    const named = await fresh({ category: 'vialidad', contact: true, nameConsent: true });
+    const named = await fresh({ category: 'via-huecos', contact: true, nameConsent: true });
     await resolve(named.id);
     await call('coordinator', 'publish_attended', [named.id, 'Se tapó el hueco de la calle (prueba).', 'Ana Contreras (prueba)']);
     const anonymous = await fresh({ category: 'agua', anonymous: true });
@@ -308,16 +310,22 @@ describe('«Lo atendido» en la web', () => {
     await fails(call('coordinator', 'publish_attended', [anonymous.id, 'Se reparó la fuga (prueba).', 'A. C.']), /anónima/);
   });
 
-  it('de una denuncia solo «Denuncia atendida en el municipio X»: sin nombre, sin categoría, diga lo que diga el resumen', async () => {
+  it('una denuncia nunca se publica: la coordinación la busca como si no existiera (buzones, decisión 9)', async () => {
     await call('complaints', 'set_request_state', [R.den.id, 'en_atencion']);
     await call('complaints', 'set_request_state', [R.den.id, 'resuelto', 'Se remitió a las autoridades (prueba).']);
-    await call('coordinator', 'publish_attended', [R.den.id, 'Un resumen con detalles que no deben salir (prueba).', 'D. N.']);
-    const pub = await sysOne(`select public_summary, display_name, category_id, type from public.attended_publications where request_id = $1`, [R.den.id]);
-    expect(pub).toEqual({ public_summary: 'Denuncia atendida en el municipio San Cristóbal.', display_name: null, category_id: null, type: 'denuncia' });
+    await fails(call('coordinator', 'publish_attended', [R.den.id, 'Un resumen con detalles que no deben salir (prueba).', null]), /No encontramos esa solicitud/);
+    await fails(call('complaints', 'publish_attended', [R.den.id, 'Un resumen con detalles que no deben salir (prueba).', null]), /la coordinación/);
+    expect(await sys(`select 1 from public.attended_publications where request_id = $1`, [R.den.id])).toEqual([]);
+  });
+
+  it('un caso de salud tampoco se publica (dato sensible)', async () => {
+    const x = await fresh({ category: 'salud' });
+    await resolve(x.id);
+    await fails(call('coordinator', 'publish_attended', [x.id, 'Se dotó el ambulatorio del sector (prueba).', null]), /salud no se publican/);
   });
 
   it('retirarlo lo saca de la web; retirarlo otra vez no tiene sentido', async () => {
-    const x = await fresh({ category: 'salud' });
+    const x = await fresh({ category: 'educacion' });
     await resolve(x.id);
     const pubId = (await call('coordinator', 'publish_attended', [x.id, 'Se dotó el ambulatorio del sector (prueba).', null]))[0] as { v: string };
     await fails(call('coordinator', 'withdraw_attended', [x.id, '']), /Escribe el motivo/);
@@ -328,14 +336,13 @@ describe('«Lo atendido» en la web', () => {
 });
 
 describe('cifras, reclasificar y auditoría', () => {
-  it('las cifras: la coordinación ve las denuncias en todo; auditoría y el jefe solo en los totales; nadie más las ve', async () => {
+  it('las cifras: las denuncias solo en los totales por tipo, también para la coordinación; nadie más las ve', async () => {
     type Stats = { byType: Record<string, number>; byCategory: { name: string }[]; byArea: { name: string }[] };
     const as = async (who: Who) => (await rows<{ v: Stats }>(who, `select public.request_stats() as v`))[0].v;
-    expect((await as('coordinator')).byCategory.map((c) => c.name)).toContain('Seguridad');
-    for (const who of ['auditor', 'boss'] as Who[]) {
+    for (const who of ['coordinator', 'auditor', 'boss'] as Who[]) {
       const st = await as(who);
       expect(st.byType.denuncia, who).toBeGreaterThanOrEqual(1);
-      expect(st.byCategory.map((c) => c.name), who).not.toContain('Seguridad');
+      expect(st.byCategory.map((c) => c.name), who).not.toContain('Otro hecho');
     }
     for (const who of ['areaA', 'complaints', 'admin', 'writer', 'dispatch'] as Who[]) {
       await fails(call(who, 'request_stats', [null, null]), /Las cifras de atención/);
@@ -345,9 +352,9 @@ describe('cifras, reclasificar y auditoría', () => {
   it('reclasificar: solo la coordinación y con motivo; si pasa a denuncia pierde el punto, sale del área y la ven otros', async () => {
     const x = await fresh({ category: 'agua', lat: 7.72, lng: -72.32, place: 'Frente a la bodega (prueba)' });
     await call('areaA', 'assign_request', [x.id, t.area.a, t.idOf('areaA')]);
-    await fails(call('areaA', 'reclassify_request', [x.id, 'denuncia', t.category('seguridad'), 'Es una denuncia.']), /la coordinación/);
-    await fails(call('coordinator', 'reclassify_request', [x.id, 'denuncia', t.category('seguridad'), '']), /Escribe el motivo/);
-    await call('coordinator', 'reclassify_request', [x.id, 'denuncia', t.category('seguridad'), 'La persona describe un delito (prueba).']);
+    await fails(call('areaA', 'reclassify_request', [x.id, 'denuncia', t.category('corrupcion-otro-hecho'), 'Es una denuncia.']), /la coordinación/);
+    await fails(call('coordinator', 'reclassify_request', [x.id, 'denuncia', t.category('corrupcion-otro-hecho'), '']), /Escribe el motivo/);
+    await call('coordinator', 'reclassify_request', [x.id, 'denuncia', t.category('corrupcion-otro-hecho'), 'La persona describe un delito (prueba).']);
     expect(await req(x.id)).toMatchObject({ type: 'denuncia', lat: null, location_reference: '', area_id: null, assignee_id: null });
     expect(await rows('areaA', `select id from public.requests where id = $1`, [x.id])).toEqual([]);
     expect(await rows('complaints', `select id from public.requests where id = $1`, [x.id])).toHaveLength(1);

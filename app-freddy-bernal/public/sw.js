@@ -21,8 +21,11 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // The attention desk is never touched here (decision 3 of 03/12/2026): its pages and its one endpoint go straight to
+  // the network, nothing of them is cached or answered by the worker.
+  if (url.pathname === '/atencion' || url.pathname.startsWith('/atencion/') || url.pathname.startsWith('/api/atencion/')) return;
+  if (req.method !== 'GET') return;
   if (url.origin !== self.location.origin) return;
 
   // Immutable build assets: cache first.

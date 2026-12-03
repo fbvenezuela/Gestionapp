@@ -73,6 +73,34 @@ export function newReference(year: number, bytes: Uint8Array = randomBytes(4)): 
   return `AC-${year}-${crockfordFromBytes(bytes, 6)}`;
 }
 
+// --- The code of the three mailboxes (decision 4 of 03/12/2026) ------------------------------------------------------
+/** «AC-XXXX-XXXX-XXXX-XXXX»: 80 bits in Crockford's base32 (the server makes it, src/lib/participation/codes.ts). */
+export const CASE_CODE_PATTERN = /^AC-[0-9A-HJKMNP-TV-Z]{4}(?:-[0-9A-HJKMNP-TV-Z]{4}){3}$/;
+
+/** Ten random bytes as a case code. */
+export function caseCodeFromBytes(bytes: Uint8Array): string {
+  return `AC-${formatSecret(crockfordFromBytes(bytes, 16))}`;
+}
+
+/** A long code as typed («ac 7k2m 9qxp 4bne w8rt», with O for 0…) → «AC-7K2M-9QXP-4BNE-W8RT»; null when it cannot be one. */
+export function normalizeCaseCode(input: string | null | undefined): string | null {
+  const raw = String(input ?? '')
+    .toUpperCase()
+    .replace(/[^0-9A-Z]/g, '');
+  if (!raw.startsWith('AC') || raw.length !== 18) return null;
+  const chars = canonicalChars(raw.slice(2));
+  const code = `AC-${chars.match(/.{4}/g)!.join('-')}`;
+  return CASE_CODE_PATTERN.test(code) ? code : null;
+}
+
+/** Either code, as typed, in its canonical form: the long one of the mailboxes or the old «AC-2026-XXXXXX». */
+export function normalizeAnyReference(input: string | null | undefined): string | null {
+  return normalizeCaseCode(input) ?? normalizeReference(input);
+}
+
+/** Whether a stored reference has one of the two shapes. */
+export const isCaseReference = (ref: string) => REFERENCE_PATTERN.test(ref) || CASE_CODE_PATTERN.test(ref);
+
 /** «ac 2026 k7qm2h», «AC2026-K7QM2H» or «AC-2O26-K7QM2H» (a letter O) as typed → «AC-2026-K7QM2H»; null when it cannot be one. */
 export function normalizeReference(input: string | null | undefined): string | null {
   const raw = String(input ?? '')

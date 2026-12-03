@@ -16,10 +16,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const grant = await lookupGrant();
   if (!grant) return plain(404, 'No encontrado');
   try {
-    const keys = await rateKeys();
+    const keys = await rateKeys(`caso:${grant.reference}`);
     const r = await withAnon((sql) => citizenAttachment(sql, grant, keys, id));
     if (r.status !== 'ok') return plain(404, 'No encontrado');
-    return servePrivateFile({ storageKey: r.storageKey, scanStatus: r.scanStatus, name: `${grant.reference}-adjunto`, inline: req.nextUrl.searchParams.get('ver') === '1' });
+    return servePrivateFile({ storageKey: r.storageKey, scanStatus: r.scanStatus, name: r.mime.startsWith('image/') ? 'foto' : 'archivo', inline: req.nextUrl.searchParams.get('ver') === '1' });
   } catch (e) {
     const f = failureOf(e, 'descarga');
     return plain(f.code === 'rate' ? 429 : 500, f.error);

@@ -68,7 +68,7 @@ function wrap(text: string, size: number, bold: boolean): string[] {
 const pdfDate = (d: Date) => `D:${d.toISOString().replace(/[-:T]/g, '').slice(0, 14)}Z`;
 
 /** The PDF of these lines (wrapped, paginated), with its title in the document's properties. */
-export function textPdf(lines: PdfLine[], meta: { title: string; createdAt?: Date }): Uint8Array {
+export function textPdf(lines: PdfLine[], meta: { title: string; createdAt?: Date | null }): Uint8Array {
   // Lay out: one content stream per page.
   const pages: string[][] = [[]];
   let y = PAGE.height - PAGE.margin;
@@ -94,7 +94,10 @@ export function textPdf(lines: PdfLine[], meta: { title: string; createdAt?: Dat
   objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
   objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
   // No /Producer: the internal tool's name never reaches a citizen's file (copy audit K14).
-  objects[5] = `<< /Title ${pdfString(meta.title)} /CreationDate (${pdfDate(meta.createdAt ?? new Date())}) >>`;
+  // createdAt null: no date at all (the mailboxes' receipt «sin datos», decision 5 of 03/12/2026).
+  objects[5] = meta.createdAt === null
+    ? `<< /Title ${pdfString(meta.title)} >>`
+    : `<< /Title ${pdfString(meta.title)} /CreationDate (${pdfDate(meta.createdAt ?? new Date())}) >>`;
   pages.forEach((ops, i) => {
     const stream = ops.join('\n');
     objects[pageIds[i]] =
@@ -146,4 +149,22 @@ export function receiptPdf(r: ReceiptInput): Uint8Array {
     { text: EMERGENCY_NOTICE, size: 10, gap: 14 },
   );
   return textPdf(lines, { title: `Comprobante ${r.reference}`, createdAt: r.createdAt });
+}
+
+/**
+ * The receipt of the three mailboxes, «sin datos» (decision 5 of 03/12/2026): the code, where to consult and the
+ * generic notices. Never the phrase, a date, the mailbox or the category; a generic /Title and no creation date; the
+ * browser saves it as «comprobante.pdf». Made in the browser: the code does not travel again.
+ */
+export function mailboxReceiptPdf(r: { code: string; lookupUrl: string; title: string; paper: string; where: string }): Uint8Array {
+  const lines: PdfLine[] = [
+    { text: r.title, size: 20, bold: true },
+    { text: 'Código', size: 11, gap: 18 },
+    { text: r.code, size: 18, bold: true },
+    { text: r.where, size: 11, gap: 18 },
+    { text: r.lookupUrl, size: 11, gap: 4 },
+    { text: r.paper, size: 11, gap: 14 },
+    { text: EMERGENCY_NOTICE, size: 10, gap: 14 },
+  ];
+  return textPdf(lines, { title: r.title, createdAt: null });
 }
