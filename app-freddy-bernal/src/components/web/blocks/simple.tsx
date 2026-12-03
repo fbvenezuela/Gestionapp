@@ -1,4 +1,3 @@
-import { ArrowRightIcon } from '../icons';
 import { safeHref } from '@/lib/web/blocks';
 import { cn } from '../cn';
 import { Figure, MediaImage, photoOf } from '../media';
@@ -22,7 +21,7 @@ export function SafeButton({ href, label, variant = 'olive' }: { href: string; l
   const cls = buttonClass(variant, 'lg');
   const inner = (
     <>
-      {label} <ArrowRightIcon className="h-5 w-5" />
+      {label} <span aria-hidden className="w-arrow" />
     </>
   );
   return ok.data.startsWith('/') ? (

@@ -7,7 +7,7 @@ import { ROAD_MAP_PATH } from '@/lib/web/home-road';
 import { ATTENTION } from '@/lib/web/links';
 import { PendingAccountsNote, orderedChannels } from './channels';
 import { DoorLink } from './door-link';
-import { ArrowUpRightIcon, TriangleAlertIcon } from './icons';
+import { TriangleAlertIcon } from './icons';
 import { NavList } from './nav-list';
 import { WebLink } from './ui';
 
@@ -66,7 +66,7 @@ export function SiteFooter({ site }: { site: Site }) {
                       <span className="font-semibold">{c.networkLabel}</span>
                       {c.handle ? <span>{c.handle}</span> : null}
                       {c.verified ? <span className="sr-only">(verificada)</span> : null}
-                      <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
+                      <span aria-hidden className="w-arrow-out" />
                     </a>
                   </li>
                 ))}

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { safeHref } from '@/lib/web/blocks';
 import { cn } from './cn';
-import { ArrowRightIcon, ExternalLinkIcon } from './icons';
+import { ExternalLinkIcon } from './icons';
 
 // The public website's small pieces (the new look, 03/12/2026): square and flat (only controls get the 2 px corner; no
 // shadow, glass or blur), deep olives as the dominant family and orange in small doses, one grammar for every section
@@ -189,7 +189,7 @@ export function SectionHead({
       {more ? (
         <WebLink href={more.href} className={cn(deep ? textLinkOnDeepClass : textLinkClass, 'inline-flex min-h-11 items-center gap-2')}>
           {more.label}
-          <ArrowRightIcon className="h-4 w-4 shrink-0" />
+          <span aria-hidden className="w-arrow" />
         </WebLink>
       ) : null}
     </div>

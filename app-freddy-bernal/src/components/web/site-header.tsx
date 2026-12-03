@@ -4,7 +4,7 @@ import type { Site } from '@/lib/web/site-settings';
 import { ATTENTION } from '@/lib/web/links';
 import { orderedChannels } from './channels';
 import { Doors } from './doors';
-import { ArrowUpRightIcon, MenuIcon, XIcon } from './icons';
+import { MenuIcon, XIcon } from './icons';
 import { MenuCloser } from './menu-closer';
 import { NavList } from './nav-list';
 import { ButtonLink, WebLink } from './ui';
@@ -69,7 +69,7 @@ function MenuPanel({ site }: { site: Site }) {
                   >
                     <span className="font-semibold">{c.networkLabel}</span>
                     {c.handle ? <span className="text-w-ink-2">{c.handle}</span> : null}
-                    <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
+                    <span aria-hidden className="w-arrow-out" />
                   </a>
                 </li>
               ))}
