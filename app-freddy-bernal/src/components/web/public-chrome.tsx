@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { FlaskConicalIcon } from './icons';
 import type { Site } from '@/lib/web/site-settings';
+import { literata } from './fonts';
 import { NavProgress } from './nav-progress';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
@@ -23,7 +24,7 @@ export function DemoBanner({ text }: { text: string }) {
 
 export function PublicChrome({ site, children }: { site: Site; children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-ivory text-text">
+    <div className={`${literata.variable} web-frame flex min-h-dvh flex-col bg-ivory text-text`}>
       {/* The bar reads the address (useSearchParams): its own empty boundary, so a static page never waits for it. */}
       <Suspense fallback={null}>
         <NavProgress />
