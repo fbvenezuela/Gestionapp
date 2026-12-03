@@ -8,7 +8,8 @@ import { noPermissionUrl } from '@/components/shell/no-permission';
 import { reviewQueue, siteSettingRows, webCaps } from '@/lib/data/web-admin';
 import { ADMIN_WEB } from '@/lib/web/cms/kinds';
 import { joinNotes, NOTED_KEYS, NOTES_KEY } from '@/lib/web/cms/setting-notes';
-import { defaultSettings } from '@/lib/web/site-settings';
+import { AUTHORITIES_KEY, defaultSettings } from '@/lib/web/site-settings';
+import { AuthoritiesForm } from '@/components/attention/authorities-form';
 import { DENUNCIA_NOTICE, EMERGENCY_NOTICE } from '@/lib/participation/notices';
 import { realContentShown } from '@/lib/web/real-site';
 
@@ -44,6 +45,7 @@ export default async function SiteSettingsPage() {
       <ChannelForm settingKey="site.institutional_portal" title="Portal institucional" subtitle="El portal de la institución: sale en la web solo verificado." value={v['site.institutional_portal']} />
       <ChannelForm settingKey="site.youtube_channel" title="Canal de YouTube del programa" subtitle="El canal donde sale el programa semanal." value={v['site.youtube_channel']} />
       <IdentityForm identity={v['site.identity']} structured={v['site.structured_data']} />
+      {s.roles.some((r) => r === 'admin' || r === 'web_publisher') ? <AuthoritiesForm value={v[AUTHORITIES_KEY]} /> : null}
       <Card>
         <CardHeader
           title="Avisos legales"
