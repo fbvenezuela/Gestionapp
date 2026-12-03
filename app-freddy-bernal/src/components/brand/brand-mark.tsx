@@ -27,7 +27,6 @@ export function BrandMark({
     return (
       <picture className={`grid ${box} place-items-center`}>
         {pic.darkSrcSet ? <source media="(prefers-color-scheme: dark)" srcSet={pic.darkSrcSet} /> : null}
-        {/* eslint-disable-next-line @next/next/no-img-element -- a small static file of public/marca, at its own size */}
         <img src={pic.src} srcSet={pic.srcSet} width={pic.width} height={pic.height} alt={label} className="max-h-full max-w-full" />
       </picture>
     );
