@@ -64,8 +64,13 @@ export function RequestList({ rows }: { rows: InboxRow[] }) {
                 <span className="text-sm text-text-2">
                   Llegó el {fmtDate(r.createdAt, "d 'de' LLL")}
                   {r.dueAt ? ` · Comprometida: ${fmtDate(r.dueAt, "d 'de' LLL")}` : ''}
-                  {r.assigneeName ? ` · ${r.assigneeName}` : r.areaName ? ` · ${r.areaName}` : ' · Sin asignar'}
+                  {r.assigneeName ? ` · ${r.assigneeName}` : r.areaName ? ` · ${r.areaName}` : ''}
                 </span>
+                {!r.assigneeName ? (
+                  <span>
+                    <Chip tone="warn">Sin responsable</Chip>
+                  </span>
+                ) : null}
                 <RowExtras r={r} />
               </Link>
             </Card>
@@ -111,7 +116,7 @@ export function RequestList({ rows }: { rows: InboxRow[] }) {
                 </td>
                 <td className="px-4 py-3 text-text-2">
                   <p>{r.areaName ?? 'Sin área'}</p>
-                  <p>{r.assigneeName ?? 'Sin responsable'}</p>
+                  {r.assigneeName ? <p>{r.assigneeName}</p> : <Chip tone="warn">Sin responsable</Chip>}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-text-2">{fmtDateTime(r.createdAt)}</td>
                 <td className={cn('whitespace-nowrap px-4 py-3', r.overdue ? 'font-semibold text-danger' : 'text-text-2')}>{r.dueAt ? fmtDate(r.dueAt, "d 'de' LLL") : '—'}</td>
@@ -125,9 +130,10 @@ export function RequestList({ rows }: { rows: InboxRow[] }) {
 }
 
 function RowExtras({ r }: { r: InboxRow }) {
-  if (!r.supportCount && !r.files && !r.duplicateOf && !r.isSpam) return null;
+  if (!r.supportCount && !r.files && !r.duplicateOf && !r.isSpam && !r.suspect) return null;
   return (
     <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-text-2">
+      {r.suspect ? <Chip tone="warn">Por revisar (posible envío masivo)</Chip> : null}
       {r.supportCount ? (
         <span className="inline-flex items-center gap-1">
           <Users className="h-4 w-4" aria-hidden /> {r.supportCount === 1 ? '1 apoyo' : `${r.supportCount} apoyos`}

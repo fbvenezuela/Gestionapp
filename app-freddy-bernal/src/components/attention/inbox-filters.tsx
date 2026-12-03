@@ -27,6 +27,7 @@ export function InboxFilters({ f, catalogs, assignees, types }: { f: InboxFilter
     <Card className="mb-4 p-4">
       <form method="get" action="/admin/atencion" className="flex flex-col gap-3" role="search" aria-label="Buscar y filtrar solicitudes">
         {f.view === 'tablero' ? <input type="hidden" name="vista" value="tablero" /> : null}
+        {f.mailbox ? <input type="hidden" name="buzon" value={f.mailbox} /> : null}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
           <label className={label}>
             Buscar por código o título
