@@ -52,12 +52,12 @@ describe('enviar sin cuenta', () => {
   it('límite por dispositivo (5 por hora): el sexto se niega con P0429 y no guarda nada; el reintento del primero sí responde', async () => {
     const device = rateKey('dispositivo-con-prisa');
     const first = receipt();
-    await submit(t, { device, type: 'peticion', category: 'otros', r: first });
-    for (let i = 0; i < 4; i++) await submit(t, { device, type: 'peticion', category: 'otros' });
+    await submit(t, { device, type: 'peticion', category: 'ayuda-otra', r: first });
+    for (let i = 0; i < 4; i++) await submit(t, { device, type: 'peticion', category: 'ayuda-otra' });
     const before = (await sysOne<{ n: number }>(`select count(*)::int as n from public.requests`))!.n;
-    await expect(submit(t, { device, type: 'peticion', category: 'otros' })).rejects.toMatchObject({ code: 'P0429' });
+    await expect(submit(t, { device, type: 'peticion', category: 'ayuda-otra' })).rejects.toMatchObject({ code: 'P0429' });
     expect((await sysOne<{ n: number }>(`select count(*)::int as n from public.requests`))!.n).toBe(before);
-    expect((await submit(t, { device, type: 'peticion', category: 'otros', r: first })).status).toBe('ok');
+    expect((await submit(t, { device, type: 'peticion', category: 'ayuda-otra', r: first })).status).toBe('ok');
   });
 
   it('límite por red, configurable en los ajustes; las llaves del límite son obligatorias y con su forma', async () => {
@@ -72,11 +72,11 @@ describe('enviar sin cuenta', () => {
   });
 
   it('una denuncia lleva solo el lugar aproximado: ni punto, ni referencia exacta; el punto siempre con permiso', async () => {
-    await fails(submit(t, { type: 'denuncia', category: 'seguridad', lat: 7.7677, lng: -72.225 }), /solo el lugar aproximado/);
-    await fails(submit(t, { type: 'denuncia', category: 'seguridad', place: 'Frente a la casa azul' }), /solo el lugar aproximado/);
+    await fails(submit(t, { type: 'denuncia', category: 'corrupcion-otro-hecho', lat: 7.7677, lng: -72.225 }), /solo el lugar aproximado/);
+    await fails(submit(t, { type: 'denuncia', category: 'corrupcion-otro-hecho', place: 'Frente a la casa azul' }), /solo el lugar aproximado/);
     await fails(submit(t, { lat: 7.7677, lng: -72.225, consent: false }), /hace falta tu permiso/);
     await fails(submit(t, { lat: 7.7677, lng: null }), /no está completa/);
-    const d = await submit(t, { type: 'denuncia', category: 'seguridad', sector: freshSector() });
+    const d = await submit(t, { type: 'denuncia', category: 'corrupcion-otro-hecho', sector: freshSector() });
     expect(await sysOne(`select area_id, lat, location_reference from public.requests where id = $1`, [d.id])).toEqual({ area_id: null, lat: null, location_reference: '' });
   });
 
@@ -108,10 +108,10 @@ describe('«¿Te sumas?» y el cuarto reporte', () => {
   it('el mismo problema en el mismo sitio no se abre más de tres veces: el cuarto se suma solo al primero, con su propio comprobante', async () => {
     const sector = freshSector();
     const firstWords = { title: 'Hueco frente al kiosco (prueba)', description: 'La primera persona cuenta que el hueco ya rompió dos cauchos (prueba).' };
-    const first = await submit(t, { category: 'vialidad', sector, ...firstWords });
-    await submit(t, { category: 'vialidad', sector: sector.toUpperCase() });
-    await submit(t, { category: 'vialidad', sector: `  ${sector}  ` });
-    const fourth = await submit(t, { category: 'vialidad', sector, contact: true, title: 'El hueco de siempre (prueba)', description: 'Lo veo todos los días al ir al trabajo (prueba).' });
+    const first = await submit(t, { category: 'via-huecos', sector, ...firstWords });
+    await submit(t, { category: 'via-huecos', sector: sector.toUpperCase() });
+    await submit(t, { category: 'via-huecos', sector: `  ${sector}  ` });
+    const fourth = await submit(t, { category: 'via-huecos', sector, contact: true, title: 'El hueco de siempre (prueba)', description: 'Lo veo todos los días al ir al trabajo (prueba).' });
     expect(fourth.kind).toBe('support');
     expect(await sysOne(`select support_count from public.requests where id = $1`, [first.id])).toEqual({ support_count: 1 });
     const sup = await sysOne<{ request_id: string; automatic: boolean; note: string }>(`select request_id, automatic, note from public.request_supports where id = $1`, [fourth.id]);
@@ -120,7 +120,7 @@ describe('«¿Te sumas?» y el cuarto reporte', () => {
     expect(await sysOne<{ n: number }>(`select count(*)::int as n from public.request_contacts where support_id = $1`, [fourth.id])).toEqual({ n: 1 });
     // Their receipt follows the case: kind, category, municipality and state; never the first person's words.
     const seen = await lookup(t, fourth.reference, fourth.receipt.digest);
-    expect(seen).toMatchObject({ status: 'ok', kind: 'support', request: { reference: fourth.reference, type: 'reporte', category: 'Vialidad', state: 'recibido' } });
+    expect(seen).toMatchObject({ status: 'ok', kind: 'support', request: { reference: fourth.reference, type: 'reporte', category: 'Huecos', state: 'recibido' } });
     expect(JSON.stringify(seen)).not.toMatch(/kiosco|dos cauchos/);
     expect((seen as { request: { note: string } }).request.note).toMatch(/Lo veo todos los días/);
   });
@@ -136,8 +136,8 @@ describe('«¿Te sumas?» y el cuarto reporte', () => {
     expect(s).toMatchObject({ status: 'ok', kind: 'support' });
     expect((await call(rep.id)).reference).toBe(s.reference);
     expect(await sysOne(`select support_count from public.requests where id = $1`, [rep.id])).toEqual({ support_count: 1 });
-    const pet = await submit(t, { type: 'peticion', category: 'otros' });
-    const den = await submit(t, { type: 'denuncia', category: 'seguridad' });
+    const pet = await submit(t, { type: 'peticion', category: 'ayuda-otra' });
+    const den = await submit(t, { type: 'denuncia', category: 'corrupcion-otro-hecho' });
     for (const target of [pet.id, den.id]) await fails(call(target, receipt()), /ya no está abierto/);
   });
 });
@@ -262,7 +262,8 @@ describe('lo que nadie puede por fuera de las funciones', () => {
       await fails(t.anon((sql) => sql.query(`delete from public.${table}`)), /permission denied/);
     }
     await fails(t.anon((sql) => sql.query(`select default_area_id from public.request_categories`)), /permission denied/);
-    expect((await t.anon((sql) => sql.query(`select slug from public.request_categories`))).length).toBe(10);
+    // The ten of «otros» and the nineteen of the three mailboxes (20261203000100_buzones.sql).
+    expect((await t.anon((sql) => sql.query(`select slug from public.request_categories`))).length).toBe(29);
   });
 
   it('anon no llama las funciones del equipo ni las internas', async () => {
@@ -305,13 +306,14 @@ describe('lo que nadie puede por fuera de las funciones', () => {
 });
 
 describe('las cifras públicas (/transparencia)', () => {
-  it('totales y distribuciones sin datos de personas; las denuncias, solo en los totales por tipo y estado', async () => {
-    await submit(t, { type: 'denuncia', category: 'seguridad', municipality: 'Ayacucho', sector: freshSector() });
+  it('totales y distribuciones sin datos de personas; las denuncias, en ninguna cifra (buzones, decisión 9)', async () => {
+    await submit(t, { type: 'denuncia', category: 'corrupcion-otro-hecho', municipality: 'Ayacucho', sector: freshSector() });
     const st = await anonOne<{ received: number; byType: Record<string, number>; byCategory: { name: string; count: number }[]; byMunicipality: { name: string }[] }>(
       `select citizen.request_stats() as v`);
     expect(st.received).toBeGreaterThan(5);
-    expect(st.byType.denuncia).toBeGreaterThanOrEqual(1);
-    expect(st.byCategory.map((c) => c.name)).not.toContain('Seguridad');
+    expect(st.byType.denuncia).toBeUndefined();
+    expect(st).toMatchObject({ withoutDenuncias: true });
+    expect(st.byCategory.map((c) => c.name)).not.toContain('Otro hecho');
     expect(st.byMunicipality.map((m) => m.name)).not.toContain('Ayacucho');
     expect(JSON.stringify(st)).not.toMatch(/Bote de agua|Sector único|demo:/);
     expect(Object.keys(st)).not.toContain('byArea');

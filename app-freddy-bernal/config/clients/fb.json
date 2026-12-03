@@ -793,14 +793,16 @@
     "name": "Vialidad",
     "description": "Huecos, calles y carreteras dañadas, puentes, drenajes.",
     "area": "vialidad-transporte",
-    "dueDays": 15
+    "dueDays": 15,
+    "retired": true
    },
    {
     "slug": "salud",
     "name": "Salud",
     "description": "Centros de salud, ambulatorios, medicinas y atención médica.",
     "area": "salud-educacion",
-    "dueDays": 15
+    "dueDays": 15,
+    "sensitive": true
    },
    {
     "slug": "educacion",
@@ -843,6 +845,156 @@
     "description": "Lo que no está en las demás categorías.",
     "area": "atencion-general",
     "dueDays": 15
+   },
+   {
+    "slug": "ayuda-medicinas",
+    "name": "Medicinas",
+    "description": "Medicinas que la persona no consigue o no puede pagar.",
+    "mailbox": "ayudas",
+    "area": "salud-educacion",
+    "sensitive": true,
+    "dueDays": 15
+   },
+   {
+    "slug": "ayuda-protesis",
+    "name": "Prótesis",
+    "description": "Prótesis, sillas de ruedas, muletas y otras ayudas técnicas.",
+    "mailbox": "ayudas",
+    "area": "salud-educacion",
+    "sensitive": true,
+    "dueDays": 30
+   },
+   {
+    "slug": "ayuda-vivienda",
+    "name": "Vivienda",
+    "description": "Techo, materiales o reparaciones de la vivienda.",
+    "mailbox": "ayudas",
+    "area": "atencion-general",
+    "dueDays": 30
+   },
+   {
+    "slug": "ayuda-alimentacion",
+    "name": "Alimentación",
+    "description": "Alimentos para la familia o para un comedor.",
+    "mailbox": "ayudas",
+    "area": "atencion-general",
+    "dueDays": 15
+   },
+   {
+    "slug": "ayuda-salud",
+    "name": "Salud",
+    "description": "Exámenes, consultas, operaciones y tratamientos.",
+    "mailbox": "ayudas",
+    "area": "salud-educacion",
+    "sensitive": true,
+    "dueDays": 15
+   },
+   {
+    "slug": "ayuda-educacion",
+    "name": "Educación",
+    "description": "Útiles, uniformes, becas y otras ayudas para estudiar.",
+    "mailbox": "ayudas",
+    "area": "salud-educacion",
+    "dueDays": 30
+   },
+   {
+    "slug": "ayuda-otra",
+    "name": "Otra",
+    "description": "Otra ayuda que no está en la lista.",
+    "mailbox": "ayudas",
+    "area": "atencion-general",
+    "dueDays": 30
+   },
+   {
+    "slug": "via-huecos",
+    "name": "Huecos",
+    "description": "Huecos y brocales hundidos en calles y carreteras.",
+    "mailbox": "vias",
+    "area": "vialidad-transporte",
+    "dueDays": 15
+   },
+   {
+    "slug": "via-derrumbes",
+    "name": "Derrumbes",
+    "description": "Derrumbes y deslizamientos que tapan la vía.",
+    "mailbox": "vias",
+    "area": "vialidad-transporte",
+    "dueDays": 7
+   },
+   {
+    "slug": "via-asfaltado",
+    "name": "Asfaltado",
+    "description": "Tramos sin asfalto o con el asfalto muy dañado.",
+    "mailbox": "vias",
+    "area": "vialidad-transporte",
+    "dueDays": 30
+   },
+   {
+    "slug": "via-alumbrado",
+    "name": "Alumbrado de la vía",
+    "description": "Lámparas apagadas o postes caídos en la vía.",
+    "mailbox": "vias",
+    "area": "vialidad-transporte",
+    "dueDays": 15
+   },
+   {
+    "slug": "via-senalizacion",
+    "name": "Señalización",
+    "description": "Señales caídas, borradas o que faltan.",
+    "mailbox": "vias",
+    "area": "vialidad-transporte",
+    "dueDays": 30
+   },
+   {
+    "slug": "via-puentes",
+    "name": "Puentes",
+    "description": "Puentes y pasarelas dañados.",
+    "mailbox": "vias",
+    "area": "vialidad-transporte",
+    "dueDays": 15
+   },
+   {
+    "slug": "via-drenajes",
+    "name": "Drenajes",
+    "description": "Alcantarillas tapadas, cunetas y drenajes de la vía.",
+    "mailbox": "vias",
+    "area": "vialidad-transporte",
+    "dueDays": 15
+   },
+   {
+    "slug": "corrupcion-cobros-indebidos",
+    "name": "Cobros indebidos",
+    "description": "Le cobraron por un trámite o una ayuda que es gratis.",
+    "mailbox": "corrupcion",
+    "dueDays": 30
+   },
+   {
+    "slug": "corrupcion-bienes-publicos",
+    "name": "Uso indebido de bienes públicos",
+    "description": "Vehículos, materiales o dinero público usados para otra cosa.",
+    "mailbox": "corrupcion",
+    "dueDays": 30
+   },
+   {
+    "slug": "corrupcion-obras-compras",
+    "name": "Obras o compras irregulares",
+    "description": "Obras pagadas que no se hicieron, compras infladas o mal hechas.",
+    "mailbox": "corrupcion",
+    "dueDays": 30
+   },
+   {
+    "slug": "corrupcion-abuso-funcionarios",
+    "name": "Abuso de funcionarios",
+    "description": "Un funcionario que abusa de su cargo.",
+    "mailbox": "corrupcion",
+    "dueDays": 30
+   },
+   {
+    "slug": "corrupcion-otro-hecho",
+    "name": "Otro hecho",
+    "description": "Otro hecho de corrupción.",
+    "mailbox": "corrupcion",
+    "dueDays": 30
    }
   ],
   "dueDaysByPriority": {

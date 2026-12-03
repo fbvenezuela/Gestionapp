@@ -134,11 +134,16 @@ async function seedWebPublica(sql: Sql, cfg: ClientConfig) {
   for (const a of cfg.participation.areas) {
     await sql.query(`insert into public.areas (slug, name, description) values ($1, $2, $3) on conflict do nothing`, [a.slug, a.name, a.description]);
   }
-  for (const [i, c] of cfg.participation.categories.entries()) {
+  // The three mailboxes (20261203000100_buzones.sql): each category says its mailbox (none: «otros»), whether it is about
+  // health (never public) and whether it is retired (kept on its cases, never offered). A category already there keeps
+  // its mailbox; the two flags follow the config.
+  type CategorySeedRow = { slug: string; name: string; description: string; area?: string; dueDays: number; mailbox?: string; sensitive?: boolean; retired?: boolean };
+  for (const [i, c] of (cfg.participation.categories as CategorySeedRow[]).entries()) {
     await sql.query(
-      `insert into public.request_categories (slug, name, description, default_area_id, default_due_days, sort)
-       values ($1, $2, $3, (select id from public.areas where slug = $4), $5, $6) on conflict do nothing`,
-      [c.slug, c.name, c.description, c.area, c.dueDays, i],
+      `insert into public.request_categories (slug, name, description, default_area_id, default_due_days, sort, mailbox, sensitive, retired)
+       values ($1, $2, $3, (select id from public.areas where slug = $4), $5, $6, $7, $8, $9)
+       on conflict (slug) do update set sensitive = excluded.sensitive, retired = excluded.retired`,
+      [c.slug, c.name, c.description, c.area ?? null, c.dueDays, i, c.mailbox ?? 'otros', !!c.sensitive, !!c.retired],
     );
   }
 

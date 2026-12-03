@@ -22,7 +22,7 @@ export type Who = WebUserKey | DemoUserKey;
 // No table-wide privilege, no write, no function of public. A new column for anon is granted on purpose and listed here.
 export const ANON_COLUMNS: Record<string, string[]> = {
   attended_publications: ['category_id', 'display_name', 'id', 'municipality_id', 'public_summary', 'published_at', 'resolved_on', 'type'],
-  request_categories: ['description', 'id', 'name', 'slug', 'sort'],
+  request_categories: ['description', 'id', 'mailbox', 'name', 'slug', 'sort'],
   territories: ['id', 'kind', 'name', 'parent_id', 'slug', 'sort'],
   web_items: ['category', 'display_date', 'id', 'kind', 'municipality_id', 'publish_at', 'published', 'published_at', 'published_media',
     'published_version', 'search', 'slug', 'state'],
@@ -30,8 +30,8 @@ export const ANON_COLUMNS: Record<string, string[]> = {
   web_settings: ['key', 'updated_at', 'value'],
 };
 // And the functions anon executes: only these, all in the schema citizen (not exposed by the Data API).
-export const CITIZEN_FUNCTIONS = ['add_citizen_message', 'add_request_attachment', 'confirm_request', 'lookup_request', 'request_attachment',
-  'request_stats', 'similar_requests', 'submit_request', 'support_request'];
+export const CITIZEN_FUNCTIONS = ['add_citizen_message', 'add_request_attachment', 'confirm_request', 'join_road', 'lookup_request',
+  'request_attachment', 'request_stats', 'road_map', 'similar_requests', 'similar_road', 'submit_request', 'support_request'];
 
 // The six team roles and Administración as they are seeded: none of them reads a request or a draft (except
 // Administración, which reads drafts).
@@ -109,6 +109,10 @@ export type Submit = {
   r?: ReturnType<typeof receipt>;
 };
 
+// A category of the mailbox that takes each kind (20261203000100_buzones.sql: a petición only in the Buzón de ayudas, a
+// denuncia only in the Buzón de corrupción).
+const DEFAULT_CATEGORY: Record<string, string> = { reporte: 'agua', peticion: 'ayuda-otra', denuncia: 'corrupcion-otro-hecho' };
+
 /** citizen.submit_request as the app calls it (named arguments), as anon. */
 export async function submit(t: WebTestDb, o: Submit = {}) {
   const r = o.r ?? receipt();
@@ -121,7 +125,7 @@ export async function submit(t: WebTestDb, o: Submit = {}) {
          p_publish_name_consent => $16, p_linked_item_id => $17, p_contact_name => $18, p_contact_email => $19,
          p_contact_channel => $20) as v`,
       [
-        r.submissionKey, r.digest, o.device ?? rateKey(), o.ip ?? rateKey(), o.type ?? 'reporte', t.category(o.category ?? 'agua'),
+        r.submissionKey, r.digest, o.device ?? rateKey(), o.ip ?? rateKey(), o.type ?? 'reporte', t.category(o.category ?? DEFAULT_CATEGORY[o.type ?? 'reporte'] ?? 'otros'),
         o.title ?? 'Bote de agua en la esquina (prueba)', o.description ?? 'Hace tres días sale agua de la tubería y se pierde (prueba).',
         o.municipality === null ? null : t.municipality(o.municipality ?? 'San Cristóbal'), o.sector ?? 'Sector de prueba',
         o.place ?? '', o.lat ?? null, o.lng ?? null, o.consent ?? (o.lat != null), o.anonymous ?? false, o.nameConsent ?? false,
