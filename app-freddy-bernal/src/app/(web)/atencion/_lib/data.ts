@@ -96,7 +96,7 @@ export async function loadConsultation(): Promise<Consultation> {
   const grant = await lookupGrant();
   if (!grant) return { status: 'none' };
   try {
-    const keys = await rateKeys({ canSet: false });
+    const keys = await rateKeys(`caso:${grant.reference}`);
     const view = await withAnon((sql) => lookupRequest(sql, grant, keys));
     return view.status === 'ok' ? { status: 'ok', view } : { status: 'gone' };
   } catch (e) {

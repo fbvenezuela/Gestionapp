@@ -1,12 +1,15 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { z } from 'zod';
 import { withAnon } from '../db';
-import { ParticipationConfigError, clientIp, deviceKey, ipKey } from '../participation/keys';
+import { ParticipationConfigError } from '../participation/keys';
 import { PRIVACY_TEXT, contactInput, type RequestInput } from '../participation/input';
-import { normalizeSecret } from '../participation/receipt-code';
-import { addCitizenMessage, confirmRequest, lookupRequest, receiptGrant, similarRequests, supportRequest } from '../web/participation';
+import { normalizeAnyReference, normalizeSecret } from '../participation/receipt-code';
+import { receiptGrantFor } from '../participation/codes';
+import { consultGuard, consultHit, consultMiss } from '../participation/memory-limit';
+import { DEMO_CORRUPTION_TEXT } from '../participation/mailbox-texts';
+import { isDemo } from '../env';
+import { addCitizenMessage, confirmRequest, lookupRequest, similarRequests, supportRequest } from '../web/participation';
 import {
   EXPIRED_TEXT,
   HONEYPOT_TEXT,
@@ -15,7 +18,6 @@ import {
   TURNSTILE_TEXT,
   checkRequest,
   closeConsultation,
-  deviceId,
   failureOf,
   fieldErrorsOf,
   honeypotTripped,
@@ -60,7 +62,7 @@ export async function sendRequest(raw: unknown): Promise<SendResult> {
   if (!checked.ok) return checked;
   if (!(await turnstilePasses(p.data.turnstileToken))) return { ok: false, error: TURNSTILE_TEXT, code: 'turnstile' };
   try {
-    const keys = await rateKeys();
+    const keys = await rateKeys(`envio:${p.data.submissionKey}`);
     return await sendChecked(checked.input, { submissionKey: p.data.submissionKey, secret: p.data.secret }, keys);
   } catch (e) {
     return failureOf(e, 'envío');
@@ -120,9 +122,9 @@ export async function sendRequestWithoutJs(_prev: NoJsState, fd: FormData): Prom
   if (!r.ok) return fail(r.error, r.fieldErrors);
   if (!(await turnstilePasses(text(fd, 'cf-turnstile-response')))) return fail(TURNSTILE_TEXT);
   try {
-    const device = await deviceId();
-    const secret = noJsSecret(key, device);
-    const keys = { deviceKey: deviceKey(device), ipKey: ipKey(clientIp(await headers())) };
+    // No device cookie any more (decision 6 of 03/12/2026): the secret comes from the page's own key.
+    const secret = noJsSecret(key, 'sin-galleta');
+    const keys = await rateKeys(`envio:${key}`);
     const sent = await sendChecked(r.input, { submissionKey: key, secret }, keys);
     if (!sent.ok) return fail(sent.error, sent.fieldErrors);
     return { status: 'sent', reference: sent.reference, secret, kind: sent.kind, sentAt: sent.sentAt, type: r.input.type };
@@ -192,7 +194,7 @@ export async function joinReport(raw: unknown): Promise<SendResult> {
   const c = p.data.contact;
   const contact: RequestInput['contact'] = !p.data.anonymous && c && (c.name || c.email || c.phone) ? c : null;
   try {
-    const keys = await rateKeys();
+    const keys = await rateKeys(`envio:${p.data.submissionKey}`);
     const receipt = { submissionKey: p.data.submissionKey, secret: p.data.secret };
     const r = await withAnon(async (sql) => {
       const found = await similarRequests(sql, keys, placeQuery(p.data.place));
@@ -211,25 +213,54 @@ export async function joinReport(raw: unknown): Promise<SendResult> {
 
 // --- «Consultar mi solicitud» ---------------------------------------------------------------------------------------
 
-/** Reference + secret by POST (never in the address): the uniform answer, or the short consultation cookie. */
+/**
+ * Code + frase clave (or the old key) by POST (never in the address): the uniform answer, or the short consultation
+ * cookie. The slow hash of the phrase runs for every try (codes.ts). After 5 misses on one code (known or not: the
+ * answer never says), Turnstile is asked again and a wrong try waits a minute; the right phrase is never refused.
+ */
 export async function openCase(_prev: LookupState, fd: FormData): Promise<LookupState> {
   const reference = text(fd, 'reference').trim().slice(0, 40);
-  const secret = text(fd, 'secret').trim().slice(0, 64);
+  const secret = text(fd, 'secret').trim().slice(0, 200);
   const fieldErrors: Record<string, string> = {};
   if (!reference) fieldErrors.reference = 'Escriba su código.';
-  if (!secret) fieldErrors.secret = 'Escriba su clave.';
-  if (Object.keys(fieldErrors).length) return { status: 'error', error: 'Escriba su código y su clave.', fieldErrors, reference };
-  const grant = receiptGrant(reference, secret);
-  if (!grant) return { status: 'error', error: NOT_FOUND_TEXT, reference };
+  if (!secret) fieldErrors.secret = 'Escriba su frase clave.';
+  if (Object.keys(fieldErrors).length) return { status: 'error', error: 'Escriba su código y su frase clave.', fieldErrors, reference };
+  const code = normalizeAnyReference(reference) ?? reference.toUpperCase();
+  const guard = consultGuard(code);
+  if (guard.turnstile && !(await turnstilePasses(text(fd, 'cf-turnstile-response')))) {
+    return { status: 'error', error: TURNSTILE_TEXT, reference, turnstile: true };
+  }
   try {
-    const keys = await rateKeys();
-    const view = await withAnon((sql) => lookupRequest(sql, grant, keys));
-    if (view.status !== 'ok') return { status: 'error', error: NOT_FOUND_TEXT, reference };
-    await openConsultation(grant);
+    const grant = await receiptGrantFor(reference, secret);
+    let found = false;
+    if (grant) {
+      const keys = await rateKeys(`caso:${grant.reference}`);
+      const view = await withAnon((sql) => lookupRequest(sql, grant, keys));
+      found = view.status === 'ok';
+    }
+    if (!found) {
+      consultMiss(code);
+      const after = consultGuard(code);
+      return { status: 'error', error: guard.waitMs > 0 ? CONSULT_WAIT_TEXT : NOT_FOUND_TEXT, reference, turnstile: after.turnstile };
+    }
+    consultHit(code);
+    await openConsultation(grant!);
     return null;
   } catch (e) {
     return { status: 'error', error: failureOf(e, 'consulta').error, reference };
   }
+}
+
+/** A wrong try within the minute after the fifth miss on a code. */
+const CONSULT_WAIT_TEXT = 'Por seguridad, espere un minuto antes de intentar de nuevo con este código.';
+
+/** The demo never stores what a visitor writes in the Buzón de corrupción (decision 8): a follow-up message there is
+ * the same fixed sentence. */
+async function demoSafeBody(grant: { reference: string; digest: string }, body: string): Promise<string> {
+  if (!isDemo()) return body;
+  const keys = await rateKeys(`caso:${grant.reference}`);
+  const view = await withAnon((sql) => lookupRequest(sql, grant, keys));
+  return view.status === 'ok' && view.request.type === 'denuncia' ? DEMO_CORRUPTION_TEXT : body;
 }
 
 /** «Agregar información»: a message to the staff (files follow, with its id, to /atencion/consultar/adjuntos). */
@@ -239,8 +270,9 @@ export async function addCaseInfo(_prev: CaseActionState, fd: FormData): Promise
   const body = text(fd, 'body').trim();
   if (body.length < 1 || body.length > 4000) return { status: 'error', error: 'Revise el mensaje.', fieldErrors: { body: 'El mensaje debe tener entre 1 y 4000 caracteres.' } };
   try {
-    const keys = await rateKeys();
-    const r = await withAnon((sql) => addCitizenMessage(sql, grant, keys, body));
+    const safe = await demoSafeBody(grant, body);
+    const keys = await rateKeys(`caso:${grant.reference}`);
+    const r = await withAnon((sql) => addCitizenMessage(sql, grant, keys, safe));
     if (r.status !== 'ok') {
       await closeConsultation();
       return { status: 'error', error: EXPIRED_TEXT, expired: true };
@@ -261,8 +293,9 @@ export async function confirmCase(_prev: CaseActionState, fd: FormData): Promise
   if (answer === 'no' && !comment) return { status: 'error', error: 'Indique qué falta.', fieldErrors: { comment: 'Indique qué falta por resolver.' } };
   if (comment.length > 4000) return { status: 'error', error: 'El comentario admite hasta 4000 caracteres.', fieldErrors: { comment: 'El comentario admite hasta 4000 caracteres.' } };
   try {
-    const keys = await rateKeys();
-    const r = await withAnon((sql) => confirmRequest(sql, grant, keys, answer === 'si', comment));
+    const safe = comment ? await demoSafeBody(grant, comment) : comment;
+    const keys = await rateKeys(`caso:${grant.reference}`);
+    const r = await withAnon((sql) => confirmRequest(sql, grant, keys, answer === 'si', safe));
     if (r.status !== 'ok') {
       await closeConsultation();
       return { status: 'error', error: EXPIRED_TEXT, expired: true };

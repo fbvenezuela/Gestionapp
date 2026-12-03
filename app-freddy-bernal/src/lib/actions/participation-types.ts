@@ -20,7 +20,7 @@ export type NoJsState =
 export type SimilarResult = { ok: true; count: number } | { ok: false };
 
 /** «Consultar mi solicitud»: the consultation opened (the page shows it) or the one uniform answer. */
-export type LookupState = null | { status: 'error'; error: string; fieldErrors?: FieldErrors; reference?: string };
+export type LookupState = null | { status: 'error'; error: string; fieldErrors?: FieldErrors; reference?: string; turnstile?: boolean };
 
 /** Adding information or confirming: done, or why not (expired = the consultation cookie is gone). */
 export type CaseActionState =

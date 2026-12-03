@@ -62,6 +62,14 @@ export const BASE_SECURITY_HEADERS = [
 /** The website asks for nothing but the location (the citizen form's «Usar mi ubicación», only on tap). */
 export const PUBLIC_PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=()';
 
+/** The public website says only its own origin to the sites it links (decision 3 of 03/12/2026): no path, so no page
+ * of the mailboxes ever travels in a Referer. Also the endpoint's fetch (MAILBOX_FETCH_INIT.referrerPolicy). */
+export const PUBLIC_REFERRER_POLICY = 'strict-origin';
+
+/** Decision 6 of 03/12/2026: under /atencion the old first-party device cookie (fb_dispositivo) is expired and never set
+ * again; the limits of the attention desk no longer follow a browser. */
+export const EXPIRE_DEVICE_COOKIE = 'fb_dispositivo=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax';
+
 /** The source patterns of the website's pages: the home and every public section with what hangs from it. */
 export function publicSources(): string[] {
   const sections = PUBLIC_SEGMENTS.join('|');
@@ -78,8 +86,12 @@ export function securityHeaderRules(o: { csp: CspOptions; indexable: boolean }):
       headers: [
         { key: 'Content-Security-Policy', value: csp },
         { key: 'Permissions-Policy', value: PUBLIC_PERMISSIONS_POLICY },
+        { key: 'Referrer-Policy', value: PUBLIC_REFERRER_POLICY },
       ],
     });
+  }
+  for (const source of ['/atencion', '/atencion/:path*', '/api/atencion/:path*']) {
+    rules.push({ source, headers: [{ key: 'Set-Cookie', value: EXPIRE_DEVICE_COOKIE }, { key: 'Referrer-Policy', value: PUBLIC_REFERRER_POLICY }] });
   }
   // D-95: nothing is indexed until the site is (SITE_INDEXABLE=true); the panel, the private lookup and the API never.
   const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];

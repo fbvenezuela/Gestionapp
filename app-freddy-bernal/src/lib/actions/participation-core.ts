@@ -9,17 +9,7 @@ import { friendlyDbError } from '../db/core';
 import { env } from '../env';
 import { canDeliver, sendEmail } from '../email/send';
 import { NoticeEmail } from '@emails/templates';
-import {
-  DEVICE_COOKIE,
-  ParticipationConfigError,
-  clientIp,
-  deviceCookieOptions,
-  deviceKey,
-  ipKey,
-  isDeviceId,
-  newDeviceId,
-  participationPepper,
-} from '../participation/keys';
+import { ParticipationConfigError, clientIp, ipKey, networkOf, participationPepper, scopeKey } from '../participation/keys';
 import { LOOKUP_COOKIE, lookupCookieOptions, openLookup, sealLookup, type LookupGrant } from '../participation/lookup-cookie';
 import { CITIZEN_EMAIL_FOOTER, receiptEmail } from '../participation/emails';
 import { requestInput, type RequestInput } from '../participation/input';
@@ -27,7 +17,8 @@ import { crockfordFromBytes, normalizeSecret } from '../participation/receipt-co
 import { turnstileEnabled, verifyTurnstile } from '../participation/turnstile';
 import { addCitizenAttachment, submitRequest, type RateKeys, type ReceiptGrant, type ReceiptKeys } from '../web/participation';
 import { dropPrivateFile, preparePrivateFile, putPrivateFile, scanStoredAttachment } from '../storage/participation-files';
-import { ATTACHMENT_LIMITS } from '../participation/files';
+import { ATTACHMENT_LIMITS, sniffAttachment } from '../participation/files';
+import { reencodePhoto } from '../participation/photo-reencode';
 import { readFormCapped } from '../request-body';
 import { today } from '../time';
 import { eventDateProblem, type FieldErrors, type SendResult } from './participation-types';
@@ -95,20 +86,14 @@ export type Failure = Extract<SendResult, { ok: false }>;
 
 // --- Keys -----------------------------------------------------------------------------------------------------------
 
-/** The first-party device id of this browser; a new one is set when missing (only where cookies can be set). */
-export async function deviceId(opts: { canSet?: boolean } = {}): Promise<string> {
-  const jar = await cookies();
-  const current = jar.get(DEVICE_COOKIE)?.value;
-  if (isDeviceId(current)) return current;
-  const id = newDeviceId();
-  if (opts.canSet !== false) jar.set(DEVICE_COOKIE, id, deviceCookieOptions());
-  return id;
-}
-
-/** The rate limit's keys of this request: the HMAC of the device cookie and of the network (never the cookie or IP). */
-export async function rateKeys(opts: { canSet?: boolean } = {}): Promise<RateKeys> {
-  const id = await deviceId(opts);
-  return { deviceKey: deviceKey(id), ipKey: ipKey(clientIp(await headers())) };
+/**
+ * The rate limit's keys of this request (keys.ts): the network's HMAC, and as the «device» the HMAC of what the call is
+ * about (a send's key, a case's code; the network when nothing is said). No device cookie any more (decision 6 of
+ * 03/12/2026: fb_dispositivo is expired under /atencion and never set again).
+ */
+export async function rateKeys(scope?: string): Promise<RateKeys> {
+  const ip = clientIp(await headers());
+  return { deviceKey: scopeKey(scope ?? `red:${networkOf(ip)}`), ipKey: ipKey(ip) };
 }
 
 // --- Errors ---------------------------------------------------------------------------------------------------------
@@ -123,26 +108,31 @@ export function fieldErrorsOf(issues: readonly { path: readonly PropertyKey[]; m
   return out;
 }
 
-/** A database or configuration error in the person's words (P0429 = too many tries, P0001 = the function's message). */
+/**
+ * A database or configuration error in the person's words (P0429 = too many tries, P0001 = the function's message).
+ * The log says a fixed text and the SQL state, never a code, an id, a file name or the error's message (decision 6 of
+ * 03/12/2026: what the log of an /atencion path keeps cannot point at a case or a person).
+ */
 export function failureOf(e: unknown, where: string): Failure {
   if (e instanceof ParticipationConfigError) {
-    console.error(`[atencion] ${where}: falta configuración (${e.message})`);
+    console.error(`[atencion] ${where}: falta configuración de la participación`);
     return { ok: false, error: OFF_TEXT, code: 'config' };
   }
   const code = (e as { code?: string })?.code;
   if (code === 'P0429') return { ok: false, error: citizenDbText(friendlyDbError(e)), code: 'rate' };
   if (code === 'P0001' && (e as Error).message) return { ok: false, error: citizenDbText(friendlyDbError(e)), code: 'db' };
   if (code === '22023') return { ok: false, error: GENERIC_TEXT, code: 'db' };
-  console.error(`[atencion] ${where}: ${(e as Error)?.message ?? e}`);
+  console.error(`[atencion] ${where}: falló (estado ${typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code) ? code : 'sin código'})`);
   return { ok: false, error: GENERIC_TEXT, code: 'db' };
 }
 
 // --- The app's own checks before the database -------------------------------------------------------------------------
 
-/** Turnstile, only when both keys are configured; off otherwise (the honeypot and the persistent limits stay). */
+/** Turnstile, only when both keys are configured; off otherwise (the honeypot and the persistent limits stay). Without
+ * the person's address (decision 6 of 03/12/2026: Cloudflare is never told who sent it). */
 export async function turnstilePasses(token: string | null | undefined): Promise<boolean> {
   if (!turnstileEnabled()) return true;
-  return verifyTurnstile(token, clientIp(await headers()));
+  return verifyTurnstile(token, '');
 }
 
 /** The honeypot field: people never see it, so anything in it is a robot. */
@@ -239,8 +229,8 @@ export function queueReceiptEmail(to: string, reference: string, kind: 'request'
         element: createElement(NoticeEmail, { appName: SITE_NAME, title: words.title, body: words.body, url: lookupUrl(), cta: 'Consultar mi solicitud', footer: CITIZEN_EMAIL_FOOTER }),
         idempotencyKey: `atencion-recibida:${reference}`,
       });
-    } catch (e) {
-      console.error(`[atencion] correo de ${reference}: ${(e as Error).message}`);
+    } catch {
+      console.error('[atencion] correo de confirmación: no salió');
     }
   });
   return plan.delivers;
@@ -272,8 +262,35 @@ export type AttachOutcome = { status: 200; id: string } | { status: 400 | 404 | 
  * to the private bucket, inside the same transaction: a wrong receipt or a person over the limit never makes the server
  * store anything, and a write that fails takes the row back. Scanned after the response.
  */
-export async function attachFile(g: ReceiptGrant, keys: RateKeys, file: { name: string; bytes: Uint8Array }, messageId: string | null): Promise<AttachOutcome> {
-  const prepared = preparePrivateFile(file.name, file.bytes);
+/** The words for a document where only photos go (decision 7 of 03/12/2026: the Buzón de corrupción and the three
+ * mailboxes take photos only; turning a PDF into images is pending). */
+export const PHOTOS_ONLY_TEXT = 'Tómele fotos a las páginas y envíe las fotos.';
+
+/**
+ * The file as it will be stored: a photo is re-encoded by the server (photo-reencode.ts: decoded, upright, ≤ 1,600 px,
+ * a new JPEG without any metadata) and renamed «foto.jpg»; a PDF goes as it came where documents are taken, and is
+ * refused where only photos go.
+ */
+export async function serverCleanFile(file: { name: string; bytes: Uint8Array }, photosOnly: boolean): Promise<{ ok: true; name: string; bytes: Uint8Array } | { ok: false; error: string }> {
+  const kind = sniffAttachment(file.bytes);
+  if (kind?.kind === 'image') {
+    const r = await reencodePhoto(file.bytes);
+    return r.ok ? { ok: true, name: 'foto.jpg', bytes: r.bytes } : r;
+  }
+  if (photosOnly) return { ok: false, error: PHOTOS_ONLY_TEXT };
+  return { ok: true, name: file.name, bytes: file.bytes };
+}
+
+export async function attachFile(
+  g: ReceiptGrant,
+  keys: RateKeys,
+  file: { name: string; bytes: Uint8Array },
+  messageId: string | null,
+  opts: { photosOnly?: boolean } = {},
+): Promise<AttachOutcome> {
+  const cleaned = await serverCleanFile(file, !!opts.photosOnly);
+  if (!cleaned.ok) return { status: 422, error: cleaned.error };
+  const prepared = preparePrivateFile(cleaned.name, cleaned.bytes);
   if (!prepared.ok) return { status: 422, error: prepared.error };
   const f = prepared.file;
   let written = false;
@@ -343,6 +360,7 @@ export async function handleUpload(
   req: Request,
   grantOf: (form: FormData) => Promise<ReceiptGrant | null> | ReceiptGrant | null,
   messageIdOf: (form: FormData) => string | null = () => null,
+  opts: { photosOnly?: boolean | ((g: ReceiptGrant) => Promise<boolean>) } = {},
 ): Promise<Response> {
   if (!sameOrigin(req)) return jsonResponse(403, { ok: false, error: 'No permitido.' });
   const max = maxAttachmentBytes();
@@ -358,8 +376,10 @@ export async function handleUpload(
   if (!grant) return jsonResponse(404, { ok: false, error: NOT_FOUND_TEXT });
   const messageId = messageIdOf(form);
   try {
-    const keys = await rateKeys();
-    const r = await attachFile(grant, keys, { name: file.name || 'archivo', bytes: new Uint8Array(await file.arrayBuffer()) }, messageId);
+    const keys = await rateKeys(`caso:${grant.reference}`);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const photosOnly = typeof opts.photosOnly === 'function' ? sniffAttachment(bytes)?.kind !== 'image' && (await opts.photosOnly(grant)) : !!opts.photosOnly;
+    const r = await attachFile(grant, keys, { name: file.name || 'archivo', bytes }, messageId, { photosOnly });
     return r.status === 200 ? jsonResponse(200, { ok: true, id: r.id }) : jsonResponse(r.status, { ok: false, error: r.error });
   } catch (e) {
     const f = failureOf(e, 'archivo');

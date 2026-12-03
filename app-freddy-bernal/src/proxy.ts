@@ -85,10 +85,12 @@ export async function proxy(request: NextRequest) {
 }
 
 // Not for the framework's files, the icons, the public media library or the redirect lookup itself. The old site's
-// uploads (/wp-content/…) are matched on purpose: an imported photo has a redirect to its new address.
+// uploads (/wp-content/…) are matched on purpose: an imported photo has a redirect to its new address. Never for the
+// attention desk (/atencion and /api/atencion, decision 3 of 03/12/2026): nothing runs before its pages and its one
+// neutral endpoint (no redirect lookup that could carry its path, no session cookie refreshed on it).
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|sw.js|offline.html|manifest.webmanifest|icon|apple-icon|api/archivos/web/|api/web/|.*\\.(?:png|jpg|webp|svg|ico)$).*)',
+    '/((?!_next/static|_next/image|sw.js|offline.html|manifest.webmanifest|icon|apple-icon|api/archivos/web/|api/web/|api/atencion(?:/|$)|atencion(?:/|$)|.*\\.(?:png|jpg|webp|svg|ico)$).*)',
     '/wp-content/:path*',
   ],
 };

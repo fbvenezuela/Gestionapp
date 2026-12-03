@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
+import { permanentRedirect } from 'next/navigation';
+import { MAILBOXES_PATH, MAILBOX_FORM_TYPES } from '@/lib/participation/mailboxes';
 import { env, isDemo } from '@/lib/env';
 import { SITE_NAME, maxAttachmentBytes, todayIso } from '@/lib/actions/participation-core';
 import { turnstileEnabled } from '@/lib/participation/turnstile';
@@ -24,6 +26,9 @@ export const metadata: Metadata = {
 export default async function NewRequestPage({ searchParams }: { searchParams: Promise<{ tipo?: string | string[]; sobre?: string | string[] }> }) {
   await connection();
   const sp = await searchParams;
+  // The kinds that now have a mailbox (petición → Buzón de ayudas, denuncia → Buzón de corrupción) answer 308 to the one
+  // neutral address, without the query (decision 3 of 03/12/2026).
+  if (typeof sp.tipo === 'string' && (MAILBOX_FORM_TYPES as readonly string[]).includes(sp.tipo)) permanentRedirect(MAILBOXES_PATH);
   const presetType = isRequestType(sp.tipo) ? sp.tipo : null;
   const [catalog, linked, attended] = await Promise.all([loadFormCatalog(), loadLinkedItem(typeof sp.sobre === 'string' ? sp.sobre : null), getAttended(1)]);
   const today = todayIso();
