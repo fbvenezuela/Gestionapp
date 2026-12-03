@@ -11,13 +11,20 @@ import { PHOTO_CLEANING, fileSize } from './words';
 
 export type PickedFile = { id: string; file: File };
 
+/** What a photo-only picker offers, and what it says to a document (the corruption mailbox's words). */
+export const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
+export const PHOTOS_ONLY_HINT = 'Tómele fotos a las páginas y envíe las fotos.';
+
 /**
  * «Fotos o documentos» (design §4): up to 3 files, JPG, PNG or WebP photos (cleaned and, when big, re-encoded on the
  * phone before anything leaves it) and PDF documents. They go up right after the request is saved, one by one.
  */
 export function FilePicker({
-  id, files, onChange, maxBytes, error, remembered = [], label = 'Fotos o documentos', hint,
+  id, files, onChange, maxBytes, error, remembered = [], label = 'Fotos o documentos', hint, photosOnly = false, maxFiles = FILES_PER_SEND,
 }: {
+  /** The three mailboxes take photos only (decision 7 of 03/12/2026): a document is refused before it leaves. */
+  photosOnly?: boolean;
+  maxFiles?: number;
   id: string;
   files: PickedFile[];
   onChange: (files: PickedFile[]) => void;
@@ -30,7 +37,7 @@ export function FilePicker({
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(0);
   const [problems, setProblems] = useState<string[]>([]);
-  const room = FILES_PER_SEND - files.length;
+  const room = maxFiles - files.length;
   const mb = Math.round(maxBytes / (1024 * 1024));
   const hintText =
     hint ??
@@ -40,10 +47,15 @@ export function FilePicker({
     if (!list?.length) return;
     const chosen = [...list].slice(0, Math.max(0, room));
     const issues: string[] = [];
-    if (list.length > room) issues.push(`Se admiten hasta ${FILES_PER_SEND} archivos. Se tomaron los primeros.`);
+    if (list.length > room) issues.push(maxFiles === 1 ? 'Se admite una foto. Se tomó la primera.' : `Se admiten hasta ${maxFiles} archivos. Se tomaron los primeros.`);
     setBusy(chosen.length);
     const added: PickedFile[] = [];
     for (const f of chosen) {
+      if (photosOnly && !/^image\/(jpeg|png|webp)$/.test(f.type) && !/\.(jpe?g|png|webp)$/i.test(f.name)) {
+        issues.push(`${f.name}: ${PHOTOS_ONLY_HINT}`);
+        setBusy((b) => Math.max(0, b - 1));
+        continue;
+      }
       const r = await prepareFile(f, maxBytes);
       if (r.ok) added.push({ id: uuidV4(), file: r.file });
       else issues.push(`${f.name}: ${r.error}`);
@@ -72,8 +84,8 @@ export function FilePicker({
           ref={input}
           id={id}
           type="file"
-          multiple
-          accept={ATTACHMENT_ACCEPT}
+          accept={photosOnly ? PHOTO_ACCEPT : ATTACHMENT_ACCEPT}
+          multiple={maxFiles > 1}
           disabled={room <= 0 || busy > 0}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, { hint: true, error })}
@@ -85,10 +97,10 @@ export function FilePicker({
           className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border-2 border-dashed border-accent bg-surface px-4 py-2 text-[15px] font-semibold text-text hover:bg-accent-soft peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-60"
         >
           <Paperclip className="h-5 w-5 text-accent-ink" aria-hidden />
-          {files.length ? 'Agregar otro archivo' : 'Elegir fotos o documentos'}
+          {photosOnly ? (files.length ? 'Agregar otra foto' : maxFiles === 1 ? 'Elegir una foto' : 'Elegir fotos') : files.length ? 'Agregar otro archivo' : 'Elegir fotos o documentos'}
         </label>
         <span className="text-sm text-text-2">
-          {files.length ? `${files.length} de ${FILES_PER_SEND}` : 'Ningún archivo elegido'}
+          {files.length ? `${files.length} de ${maxFiles}` : photosOnly ? 'Ninguna foto elegida' : 'Ningún archivo elegido'}
         </span>
       </div>
       <p role="status" aria-live="polite" className={cn('text-[15px] text-text-2', !busy && 'sr-only')}>
