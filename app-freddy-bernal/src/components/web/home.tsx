@@ -6,6 +6,7 @@ import { cn } from './cn';
 import { DoorLink } from './door-link';
 import { DoorExtras, Doors } from './doors';
 import { MediaImage } from './media';
+import { SCENERY, type Scenery } from '@/lib/web/scenery';
 import { StateChip } from './state-chip';
 import { Band, buttonClass, ButtonLink, SectionHead } from './ui';
 
@@ -19,9 +20,12 @@ import { Band, buttonClass, ButtonLink, SectionHead } from './ui';
  * right (columns 9–12), untinted in its own frame; without a photo the doors take the width. Nothing here moves. */
 export function HomeFirstBand({ site, photo }: { site: Site; photo: FrozenMedia | null }) {
   return (
-    <section aria-labelledby="portada-titulo" className="w-on-deep bg-w-deep text-w-on-deep">
-      <div className={cn('w-wrap pb-10 pt-6 sm:pt-10 lg:pb-16 lg:pt-14', photo ? 'lg:grid lg:grid-cols-12 lg:gap-x-12' : '')}>
-        <div className={photo ? 'lg:col-span-8' : undefined}>
+    <section aria-labelledby="portada-titulo" className="w-on-deep relative isolate overflow-hidden bg-w-deep text-w-on-deep">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a free photo served by Wikimedia (src/lib/web/scenery.ts) */}
+      <img src={SCENERY.paramo.src} alt="" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-w-deepest via-w-deep/95 to-w-deep/75" />
+      <div className="w-wrap pb-10 pt-6 sm:pt-10 lg:grid lg:grid-cols-12 lg:gap-x-12 lg:pb-16 lg:pt-14">
+        <div className="lg:col-span-8">
           <h1 id="portada-titulo" className="text-balance font-display text-w-hero font-normal">
             {site.name}
           </h1>
@@ -30,11 +34,13 @@ export function HomeFirstBand({ site, photo }: { site: Site; photo: FrozenMedia 
           <Doors tone="deep" panels className="mt-6 lg:mt-12" />
           <DoorExtras tone="deep" className="mt-3" />
         </div>
-        {photo ? (
-          <div className="hidden lg:col-span-4 lg:block">
+        <div className="hidden lg:col-span-4 lg:block">
+          {photo ? (
             <MediaImage media={photo} sizes="(min-width: 1344px) 400px, 30vw" className="aspect-[3/4] w-full" eager />
-          </div>
-        ) : null}
+          ) : (
+            <SceneryFigure photo={SCENERY.catedralAlta} className="aspect-[3/4]" tone="deep" eager />
+          )}
+        </div>
       </div>
     </section>
   );
@@ -82,4 +88,39 @@ export function homeBlocks(blocks: Block[]): Block[] {
 
 export async function HomeRoad({ site }: { site: Site }) {
   return <HomeRoadView figures={await homeRoadFigures()} demo={site.demo} />;
+}
+
+/** One credited photo of the Táchira (src/lib/web/scenery.ts): the picture in its frame, the place and its credit. */
+export function SceneryFigure({ photo, className, tone = 'light', eager = false }: { photo: Scenery; className?: string; tone?: 'light' | 'deep'; eager?: boolean }) {
+  return (
+    <figure>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a free photo served by Wikimedia */}
+      <img src={photo.src} alt={photo.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" className={cn('w-full object-cover', className)} />
+      <figcaption className={cn('mt-2 text-sm', tone === 'deep' ? 'text-w-on-deep-2' : 'text-w-ink-2')}>
+        <span className={cn('font-semibold', tone === 'deep' ? 'text-w-on-deep' : 'text-w-ink')}>{photo.caption}</span>
+        {' · '}
+        <a href={photo.href} rel="noopener noreferrer" target="_blank" className="underline underline-offset-2">
+          Foto: {photo.credit}, {photo.license}
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** «Nuestro Táchira»: three photos of the state, big and quiet, between the road figures and the published blocks. */
+export function HomeScenery() {
+  return (
+    <Band tone="paper" labelledBy="nuestro-tachira">
+      <SectionHead id="nuestro-tachira" eyebrow="El estado" title="Nuestro Táchira" />
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <SceneryFigure photo={SCENERY.catedral} className="aspect-[16/10] lg:aspect-auto lg:h-[28rem]" />
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+          <SceneryFigure photo={SCENERY.porqueras} className="aspect-[16/10] lg:aspect-auto lg:h-[12.4rem]" />
+          <SceneryFigure photo={SCENERY.paramo} className="aspect-[16/10] lg:aspect-auto lg:h-[12.4rem]" />
+        </div>
+      </div>
+    </Band>
+  );
 }

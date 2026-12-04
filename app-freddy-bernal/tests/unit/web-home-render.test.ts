@@ -26,10 +26,10 @@ describe('la primera franja de la portada', () => {
   const out = html(h(HomeFirstBand, { site, photo: null }));
 
   it('el nombre es el h1 y el cargo va debajo, en el oliva profundo', () => {
-    expect(out).toMatch(/^<section aria-labelledby="portada-titulo" class="w-on-deep bg-w-deep text-w-on-deep">/);
+    expect(out).toMatch(/^(<link rel="preload"[^>]*>)*<section aria-labelledby="portada-titulo" class="w-on-deep relative isolate overflow-hidden bg-w-deep text-w-on-deep">/);
     expect(out).toMatch(new RegExp(`<h1 id="portada-titulo" class="[^"]*font-display text-w-hero[^"]*">${site.name}</h1><p class="[^"]*">${site.title}</p>`));
-    // Without a photo the doors take the width (no columns).
-    expect(out).not.toContain('lg:grid-cols-12');
+    // Without the page's photo, a credited photo of the Táchira takes the right column (04/12/2026).
+    expect(out).toContain('Catedral de San Cristóbal');
   });
 
   it('las tres puertas en su orden, con su pista, a la dirección neutra; luego las filas, «Otros trámites» y el aviso', () => {
