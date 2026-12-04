@@ -5,6 +5,7 @@ import { PageHeader, EmptyState } from '@/components/ui/page';
 import { Card, CardHeader } from '@/components/ui/card';
 import { LinkButton } from '@/components/ui/button';
 import { CommsReportRow } from '@/components/comms/report-row';
+import { SignOutButton } from '@/components/shell/sign-out-button';
 
 export const metadata = { title: 'Reporte' };
 
@@ -40,6 +41,9 @@ export default async function ReportePage() {
             <EmptyState title="Aún no has enviado reportes." />
           )}
         </Card>
+        <div className="flex justify-center">
+          <SignOutButton />
+        </div>
       </div>
     );
   }

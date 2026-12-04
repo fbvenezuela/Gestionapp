@@ -4,7 +4,7 @@ import { getCommsReport } from '@/lib/data/comms';
 import { ACTIVITY_LABEL, unitName } from '@/lib/domain/comms';
 import { PageHeader } from '@/components/ui/page';
 import { Card } from '@/components/ui/card';
-import { fmtDate, fmtDateTime } from '@/lib/time';
+import { fmtDateTime } from '@/lib/time';
 
 export const metadata = { title: 'Reporte' };
 
@@ -23,7 +23,7 @@ export default async function ReporteDetallePage({ params, searchParams }: { par
   if (!r) notFound();
   const rows: [string, string][] = [
     ['Tipo', ACTIVITY_LABEL[r.activity_type]],
-    ['Fecha', fmtDate(r.activity_date)],
+    ['Fecha', r.activity_date.split('-').reverse().join('/')],
     [r.kind === 'alcaldia' ? 'Comunidad' : 'Lugar', r.place],
     ['Beneficiarios', [r.beneficiaries, r.beneficiaries_count != null ? `(${r.beneficiaries_count.toLocaleString('es-VE')})` : ''].filter(Boolean).join(' ')],
     [r.kind === 'alcaldia' ? 'Entregas, obras o servicios realizados' : 'Entregas o servicios realizados', r.deliveries],
