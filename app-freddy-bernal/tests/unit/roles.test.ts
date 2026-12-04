@@ -171,15 +171,15 @@ describe('menús', () => {
 
   it('el menú del jefe: Inicio, Agenda, Por aprobar, Redes, Oficina, Obras, Municipios, Digital, Web y Atención (§3, D-93)', () => {
     const { visible } = navFor(['boss']);
-    expect(visible.map((n) => n.label)).toEqual(['Inicio', 'Agenda', 'Por aprobar', 'Redes', 'Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención', 'Reporte']);
-    expect(visible.map((n) => n.href)).toEqual(['/jefe', '/agenda', '/aprobar', '/redes', '/oficina', '/obras', '/municipios', '/jefe/digital', '/admin/web', '/admin/atencion', '/reporte']);
+    expect(visible.map((n) => n.label)).toEqual(['Inicio', 'Agenda', 'Por aprobar', 'Redes', 'Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención']);
+    expect(visible.map((n) => n.href)).toEqual(['/jefe', '/agenda', '/aprobar', '/redes', '/oficina', '/obras', '/municipios', '/jefe/digital', '/admin/web', '/admin/atencion']);
     expect(visible.map((n) => n.label)).not.toContain('Hoy');
   });
 
   it('en el teléfono del jefe caben Inicio, Agenda, Por aprobar y Redes, más «Más» con Oficina, Obras, Municipios, Digital, Web y Atención', () => {
     const { visible, mobile, more } = navFor(['boss']);
     expect(mobile.map((n) => n.label)).toEqual(['Inicio', 'Agenda', 'Por aprobar', 'Redes']);
-    expect(more.map((n) => n.label)).toEqual(['Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención', 'Reporte']);
+    expect(more.map((n) => n.label)).toEqual(['Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención']);
     // Five cells at most on a 360 px phone: four items and «Más».
     expect(mobile.length + (more.length ? 1 : 0)).toBe(5);
     expect([...mobile, ...more]).toEqual(visible);
@@ -220,15 +220,15 @@ describe('menús', () => {
     expect(NAV.some((n) => n.label === 'Piezas')).toBe(false);
     // Redes: Hoy, Agenda, Redes, Tweets, Publicar, Resultados, Biblioteca; on the phone Hoy, Agenda, Redes, Tweets and «Más».
     const social = navFor(['social']);
-    expect(social.visible.map((n) => n.label)).toEqual(['Hoy', 'Agenda', 'Redes', 'Oficina', 'Tweets', 'Publicar', 'Resultados', 'Biblioteca', 'Reporte']);
+    expect(social.visible.map((n) => n.label)).toEqual(['Hoy', 'Agenda', 'Redes', 'Oficina', 'Tweets', 'Publicar', 'Resultados', 'Biblioteca']);
     expect(social.mobile.map((n) => n.label)).toEqual(['Hoy', 'Agenda', 'Redes', 'Tweets']);
-    expect(social.more.map((n) => n.label)).toEqual(['Oficina', 'Publicar', 'Resultados', 'Biblioteca', 'Reporte']);
+    expect(social.more.map((n) => n.label)).toEqual(['Oficina', 'Publicar', 'Resultados', 'Biblioteca']);
     // Administración: the same with Redes where Piezas was, on the phone too.
     const admin = navFor(['admin']);
     expect(admin.visible.map((n) => n.label)).toEqual(['Hoy', 'Agenda', 'Por aprobar', 'Redes', 'Oficina', 'Obras', 'Municipios', 'Tweets', 'Publicar', 'Resultados', 'Biblioteca', 'Web', 'Atención', 'Ajustes']);
     expect(admin.mobile.map((n) => n.label)).toEqual(['Hoy', 'Agenda', 'Redes', 'Ajustes']);
     // The boss's menu: the same Redes (Oficina, then Web and Atención were added, D-93).
-    expect(navFor(['boss']).visible.map((n) => n.label)).toEqual(['Inicio', 'Agenda', 'Por aprobar', 'Redes', 'Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención', 'Reporte']);
+    expect(navFor(['boss']).visible.map((n) => n.label)).toEqual(['Inicio', 'Agenda', 'Por aprobar', 'Redes', 'Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención']);
     // Whoever has Tweets in the menu sees Tweets marked there, never the hub too; a section of Redes marks Redes.
     const both = navFor(['boss', 'social']).visible;
     expect(both.filter((n) => isNavActive('/tweets', n, both)).map((n) => n.label)).toEqual(['Tweets']);

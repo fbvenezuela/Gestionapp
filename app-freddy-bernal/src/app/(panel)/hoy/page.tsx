@@ -162,6 +162,16 @@ export default async function TodayPage() {
     <>
       <PageHeader title={`Hola, ${first}`} subtitle={t0.toFormat("cccc d 'de' LLLL")} />
       <Tip id="hoy">Aquí está lo que espera por ti; lo de «Trancado» está parado y necesita una mano.</Tip>
+      {/* Reportes de comunicación (04/12/2026): what the alcaldías and institutions send, for Redes. */}
+      {has('social') && (
+        <Card className="mb-5">
+          <CardHeader
+            title="Lo que se está haciendo"
+            subtitle="Reportes de las alcaldías y las instituciones, con fotos."
+            action={<LinkButton href="/reporte" size="sm">Ver reportes</LinkButton>}
+          />
+        </Card>
+      )}
 
       {/* Director de política and Director del IVT have their own homes (/municipios, /obras); here, the short version. */}
       {has('politics') ? (
