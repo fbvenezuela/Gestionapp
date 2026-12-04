@@ -153,7 +153,7 @@ test.describe('buscadores, cabeceras y direcciones viejas', () => {
     expect(csp).toContain('https://tile.openstreetmap.org');
     expect(csp).toContain("frame-ancestors 'none'");
     expect(res.headers()['permissions-policy']).toContain('geolocation=(self)');
-    expect(res.headers()['referrer-policy']).toBe('strict-origin-when-cross-origin');
+    expect(res.headers()['referrer-policy']).toBe('strict-origin');
     expect(res.headers()['x-content-type-options']).toBe('nosniff');
     const panel = await page.request.get('/entrar');
     expect(panel.headers()['content-security-policy']).toBeUndefined();
