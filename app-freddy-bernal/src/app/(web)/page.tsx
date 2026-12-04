@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { Block } from '@/lib/web/blocks';
 import { Blocks } from '@/components/web/blocks';
-import { HomeFirstBand, HomeRoad, HomeScenery, homeBlocks } from '@/components/web/home';
+import { HomeFirstBand, HomeRoad, HomeScenery, HomeChannelPhotos, homeBlocks } from '@/components/web/home';
 import { JsonLd } from '@/components/web/json-ld';
 import { photoOf } from '@/components/web/media';
 import { getItem } from '@/lib/web/cache';
@@ -55,6 +55,7 @@ export default async function Home() {
     <>
       <HomeFirstBand site={site} photo={photo} />
       <HomeRoad site={site} />
+      <HomeChannelPhotos />
       <HomeScenery />
       <Blocks blocks={homeBlocks(blocks)} site={site} media={page?.media ?? {}} h1FromHero={false} />
       <JsonLd data={[websiteJsonLd(site), personJsonLd(site), organizationJsonLd(site)]} />

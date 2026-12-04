@@ -1,5 +1,5 @@
 import { NEVER_INDEXED, PUBLIC_SEGMENTS } from './routes';
-import { SCENERY_ORIGIN } from './scenery';
+import { CHANNEL_IMAGE_ORIGIN, SCENERY_ORIGIN } from './scenery';
 
 // The HTTP headers of the app (next.config.ts headers(), design §7, docs/diagnostico.md problem 16). Every address gets
 // the base security headers; the public website's pages also get a Content-Security-Policy and a narrower
@@ -35,7 +35,7 @@ export function publicCsp(o: CspOptions): string {
     "default-src 'self'",
     `script-src ${["'self'", "'unsafe-inline'", ...(o.dev ? ["'unsafe-eval'"] : []), ...turnstile].join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src ${["'self'", 'data:', 'blob:', ...OSM_TILE_ORIGINS, SCENERY_ORIGIN, ...(o.imageOrigins ?? [])].join(' ')}`,
+    `img-src ${["'self'", 'data:', 'blob:', ...OSM_TILE_ORIGINS, SCENERY_ORIGIN, CHANNEL_IMAGE_ORIGIN, ...(o.imageOrigins ?? [])].join(' ')}`,
     "font-src 'self'",
     `connect-src ${["'self'", ...(o.dev ? ['ws:', 'wss:'] : []), ...turnstile].join(' ')}`,
     `frame-src ${[YOUTUBE_EMBED_ORIGIN, ...turnstile].join(' ')}`,

@@ -7,6 +7,7 @@ import { DoorLink } from './door-link';
 import { DoorExtras, Doors } from './doors';
 import { MediaImage } from './media';
 import { SCENERY, type Scenery } from '@/lib/web/scenery';
+import { channelPhotos } from '@/lib/web/channel-photos';
 import { StateChip } from './state-chip';
 import { Band, buttonClass, ButtonLink, SectionHead } from './ui';
 
@@ -121,6 +122,29 @@ export function HomeScenery() {
           <SceneryFigure photo={SCENERY.paramo} className="aspect-[16/10] lg:aspect-auto lg:h-[12.4rem]" />
         </div>
       </div>
+    </Band>
+  );
+}
+
+/** «En la calle»: the latest photos of the client's YouTube channel (src/lib/web/channel-photos.ts), each one a link to
+ * its video. Nothing when the feed is off or does not answer. */
+export async function HomeChannelPhotos() {
+  const photos = await channelPhotos(6);
+  if (!photos.length) return null;
+  return (
+    <Band tone="band" labelledBy="en-la-calle">
+      <SectionHead id="en-la-calle" eyebrow="Reporte Bernal" title="En la calle" />
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {photos.map((p, i) => (
+          <li key={p.id} className={i === 0 ? 'sm:col-span-2 lg:col-span-2 lg:row-span-2' : undefined}>
+            <a href={p.href} rel="noopener noreferrer" target="_blank" className="group block">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a thumbnail served by YouTube */}
+              <img src={i === 0 ? p.src.replace('hqdefault', 'sddefault') : p.src} alt="" loading="lazy" decoding="async" className={cn('aspect-video w-full object-cover', i === 0 ? 'lg:h-full lg:min-h-[24rem]' : '')} />
+              <span className="mt-2 block font-semibold text-w-ink underline-offset-4 group-hover:underline">{p.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </Band>
   );
 }

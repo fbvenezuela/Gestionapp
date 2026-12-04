@@ -3,6 +3,8 @@
 // They are landscapes and buildings, never people or the client's own material.
 
 export const SCENERY_ORIGIN = 'https://upload.wikimedia.org';
+/** YouTube's image host: the thumbnails of the home's «En la calle» (src/lib/web/channel-photos.ts). */
+export const CHANNEL_IMAGE_ORIGIN = 'https://i.ytimg.com';
 
 export type Scenery = { src: string; alt: string; caption: string; credit: string; license: string; href: string };
 
