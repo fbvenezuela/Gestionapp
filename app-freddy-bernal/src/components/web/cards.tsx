@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { ArrowRightIcon, ClockIcon, DownloadIcon, FileTextIcon, MapPinIcon } from './icons';
+import { ClockIcon, DownloadIcon, FileTextIcon, MapPinIcon } from './icons';
 import type { WebItem } from '@/lib/web/cache';
 import { DOCUMENT_CATEGORIES, NEWS_CATEGORIES, PROJECT_CATEGORIES, PROJECT_STATES, type Snapshot } from '@/lib/web/schema';
 import { dayOf, fmtBytes, fmtDay, fmtNumber } from '@/lib/web/format';
@@ -103,7 +103,7 @@ export function NewsFeature({ item, as: H = 'h3', eager = false, preview = false
         </H>
         {d.excerpt ? <p className="text-w-lead text-w-ink-2">{d.excerpt}</p> : null}
         <p className="mt-auto inline-flex items-center gap-2 pt-2 font-semibold text-w-olive-ink" aria-hidden>
-          Leer la nota <ArrowRightIcon className="h-4 w-4 shrink-0" />
+          Leer la nota <span className="w-arrow" />
         </p>
       </div>
     </article>

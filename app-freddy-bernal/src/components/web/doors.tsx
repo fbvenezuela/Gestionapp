@@ -3,7 +3,7 @@ import { EMERGENCY_NOTICE } from '@/lib/participation/notices';
 import { ATTENTION } from '@/lib/web/links';
 import { cn } from './cn';
 import { DoorLink } from './door-link';
-import { ArrowRightIcon, TriangleAlertIcon } from './icons';
+import { TriangleAlertIcon } from './icons';
 import { WebLink } from './ui';
 
 // The three doors (the brief: «los tres buzones al frente, arriba y grandes, en este orden»), from the one contract
@@ -36,7 +36,7 @@ export function Doors({ tone = 'deep', panels = false, className }: { tone?: Doo
               <span className="block font-display text-w-h3 font-normal decoration-1 underline-offset-4 group-hover:underline">{MAILBOX_NAME[id]}</span>
               <span className={cn('mt-0.5 block text-sm font-medium leading-snug', panels ? 'lg:mt-3 lg:text-base' : '', HINT[tone])}>{MAILBOX_HINT[id]}</span>
             </span>
-            <ArrowRightIcon className={cn('h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1', ARROW[tone])} />
+            <span aria-hidden className={cn('w-arrow text-2xl transition-transform group-hover:translate-x-1', ARROW[tone])} />
           </DoorLink>
         </li>
       ))}
@@ -62,7 +62,7 @@ export function DoorExtras({ tone = 'deep', className }: { tone?: DoorTone; clas
           <li key={r.href}>
             <WebLink href={r.href} className={row}>
               <span className="decoration-1 underline-offset-4 group-hover:underline">{r.label}</span>
-              <ArrowRightIcon className={cn('h-4 w-4 shrink-0', HINT[tone])} />
+              <span aria-hidden className={cn('w-arrow', HINT[tone])} />
             </WebLink>
           </li>
         ))}

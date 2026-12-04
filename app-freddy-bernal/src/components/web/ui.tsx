@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { safeHref } from '@/lib/web/blocks';
 import { cn } from './cn';
-import { ArrowRightIcon, ExternalLinkIcon } from './icons';
+import { ExternalLinkIcon } from './icons';
 
 // The public website's small pieces (the new look, 03/12/2026): square and flat (only controls get the 2 px corner; no
 // shadow, glass or blur), deep olives as the dominant family and orange in small doses, one grammar for every section
@@ -96,7 +96,7 @@ export const textLinkClass = 'font-semibold text-w-olive-ink underline decoratio
 export const textLinkOnDeepClass = 'font-semibold text-w-on-deep underline decoration-1 underline-offset-4 hover:decoration-2';
 
 const BUTTON = {
-  // The accent fill: one per screen (the «Buzones» button); its text is #111.
+  // The accent fill: one per screen (the «Buzones» button); its text is the ink (on-accent).
   action: 'bg-w-accent text-w-on-accent hover:bg-w-mark',
   // The deep olive fill: the usual primary action.
   olive: 'bg-w-deep text-w-on-deep hover:bg-w-deep-hover',
@@ -189,7 +189,7 @@ export function SectionHead({
       {more ? (
         <WebLink href={more.href} className={cn(deep ? textLinkOnDeepClass : textLinkClass, 'inline-flex min-h-11 items-center gap-2')}>
           {more.label}
-          <ArrowRightIcon className="h-4 w-4 shrink-0" />
+          <span aria-hidden className="w-arrow" />
         </WebLink>
       ) : null}
     </div>

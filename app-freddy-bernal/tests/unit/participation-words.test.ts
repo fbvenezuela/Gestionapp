@@ -60,8 +60,9 @@ describe('los dos avisos legales: un solo texto', () => {
     const settings = getClientConfig().web.settings as Record<string, unknown>;
     expect(settings).not.toHaveProperty(['site.emergency_notice']);
     expect(settings).not.toHaveProperty(['site.denuncia_notice']);
-    // The footer, /canales and the home's participation block import the constant (no other source of these words).
-    for (const f of ['src/components/web/site-footer.tsx', 'src/app/(web)/canales/page.tsx', 'src/components/web/participation-actions.tsx']) {
+    // The footer, /canales and what follows the three doors (the home's first band and the participation block, since
+    // the new look of 03/12/2026 both drawn by doors.tsx) import the constant (no other source of these words).
+    for (const f of ['src/components/web/site-footer.tsx', 'src/app/(web)/canales/page.tsx', 'src/components/web/doors.tsx']) {
       const src = fs.readFileSync(path.join(process.cwd(), f), 'utf8');
       expect(src, f).toContain('EMERGENCY_NOTICE');
       expect(src, f).not.toMatch(/emergencyNotice/);

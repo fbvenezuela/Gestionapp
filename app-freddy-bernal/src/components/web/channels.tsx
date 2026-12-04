@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, BadgeCheckIcon, InfoIcon } from './icons';
+import { BadgeCheckIcon, InfoIcon } from './icons';
 import type { PublicChannel, Site } from '@/lib/web/site-settings';
 import { cn } from './cn';
 import { Badge, cardClass } from './ui';
@@ -58,7 +58,7 @@ export function ChannelCards({ channels, className }: { channels: PublicChannel[
             className="inline-flex min-h-11 items-center gap-1 wrap-anywhere font-display text-xl font-normal text-w-ink underline-offset-4 after:absolute after:inset-0 hover:underline"
           >
             {c.handle || c.label}
-            <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
+            <span aria-hidden className="w-arrow-out" />
           </a>
           {c.label && c.label !== c.networkLabel ? <p className="text-[15px] text-w-ink-2">{c.label}</p> : null}
         </li>
