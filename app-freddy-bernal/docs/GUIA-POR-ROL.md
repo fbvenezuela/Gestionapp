@@ -96,7 +96,7 @@ Son seis roles: el jefe, el despacho, política, el IVT, Grabación y Redes. Par
 
 ## Jefe
 
-**Inicio:** `/jefe` · **Menú:** Inicio, Agenda, Por aprobar, Redes, Oficina, Obras, Municipios, Digital, Web, Atención · **En el teléfono:** Inicio, Agenda, Por aprobar, Redes, Más (en «Más»: Oficina, Obras, Municipios, Digital, Web, Atención)  
+**Inicio:** `/jefe` · **Menú:** Inicio, Agenda, Por aprobar, Redes, Oficina, Obras, Municipios, Digital, Web, Atención, Reporte · **En el teléfono:** Inicio, Agenda, Por aprobar, Redes, Más (en «Más»: Oficina, Obras, Municipios, Digital, Web, Atención, Reporte)  
 **Crear:** Nuevo evento, Visita de obra, Ficha de obra, Ficha comunitaria, Nueva pieza, Tweets de la semana, Nueva publicación · **Doble factor:** sí · En la app: `/ayuda/jefe`
 
 ### Tu trabajo
@@ -915,7 +915,7 @@ Sí. Si escribes un tiempo del video (los minutos y los segundos), la app te pre
 
 ## Redes
 
-**Inicio:** `/hoy` · **Menú:** Hoy, Agenda, Redes, Oficina, Tweets, Publicar, Resultados, Biblioteca · **En el teléfono:** Hoy, Agenda, Redes, Tweets, Más (en «Más»: Oficina, Publicar, Resultados, Biblioteca)  
+**Inicio:** `/hoy` · **Menú:** Hoy, Agenda, Redes, Oficina, Tweets, Publicar, Resultados, Biblioteca, Reporte · **En el teléfono:** Hoy, Agenda, Redes, Tweets, Más (en «Más»: Oficina, Publicar, Resultados, Biblioteca, Reporte)  
 **Crear:** Nueva pieza, Tweets de la semana, Nueva publicación · **Doble factor:** no · En la app: `/ayuda/redes`
 
 ### Tu trabajo

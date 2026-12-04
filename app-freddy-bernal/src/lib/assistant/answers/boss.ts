@@ -178,7 +178,7 @@ export const BOSS: Answer[] = [
       'dnd esta digital en el telefono',
       'que hay en el boton mas',
     ],
-    a: 'En el teléfono, la barra de abajo trae Inicio, Agenda, Por aprobar, Redes y «Más»; adentro de «Más» están Oficina, Obras, Municipios, Digital, Web y Atención. En la computadora salen todas en el menú de la izquierda.',
+    a: 'En el teléfono, la barra de abajo trae Inicio, Agenda, Por aprobar, Redes y «Más»; adentro de «Más» están Oficina, Obras, Municipios, Digital, Web, Atención y Reporte. En la computadora salen todas en el menú de la izquierda.',
   },
   {
     id: 'jefe-biblioteca-donde',

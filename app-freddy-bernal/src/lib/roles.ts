@@ -175,7 +175,7 @@ export const NAV: NavItem[] = [
   { href: '/ajustes', label: 'Ajustes', icon: 'settings', roles: ['admin'], mobile: ['admin'] },
   // Reportes de comunicación (04/12/2026): the directors' only screen. Redes and the boss reach it from their home
   // (the boss's bell «Lo que se está haciendo», Redes' card in Hoy), so their menus and 360's answers stay as they were.
-  { href: '/reporte', label: 'Reporte', icon: 'inbox', roles: ['comms_municipal', 'comms_institution'], mobile: ['comms_municipal', 'comms_institution'] },
+  { href: '/reporte', label: 'Reporte', icon: 'inbox', roles: ['comms_municipal', 'comms_institution', 'boss', 'social'], mobile: ['comms_municipal', 'comms_institution'] },
 ];
 
 // The «Crear» menu in the top bar. Each entry mirrors what the database lets that role insert. The agenda is the

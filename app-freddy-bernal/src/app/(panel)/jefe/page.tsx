@@ -77,7 +77,7 @@ export default async function BossHome() {
         <h1 className="text-3xl font-bold sm:text-4xl">Buen día</h1>
         <p className="mt-1 text-lg first-letter:uppercase text-text-2">{t0.toFormat("cccc d 'de' LLLL")}</p>
       </div>
-      <Link href="/reporte/en-vivo" className="flex items-center gap-3 rounded-[var(--radius-card)] border border-border bg-surface p-4 font-semibold hover:bg-surface-2">
+      <Link href="/reporte/en-vivo" className="flex min-h-14 items-center gap-3 rounded-[var(--radius-control)] border border-border bg-surface px-4 py-3 text-lg font-semibold hover:bg-surface-2">
         <Bell className="h-6 w-6" aria-hidden />
         <span className="flex-1">Lo que se está haciendo</span>
         {counts.commsUnread > 0 && <span className="rounded-full bg-accent px-2.5 py-0.5 text-sm text-on-accent">{counts.commsUnread} sin leer</span>}
