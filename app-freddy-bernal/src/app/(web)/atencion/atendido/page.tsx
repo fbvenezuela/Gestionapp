@@ -57,7 +57,7 @@ export default async function AttendedPage({ searchParams }: { searchParams: Pro
         <PageIntro
           eyebrow="Atención ciudadana"
           title="Casos atendidos"
-          lead="Solicitudes resueltas. Por privacidad se publican solo las iniciales de cada persona, salvo que autorice su nombre. De las denuncias solo se indica el municipio."
+          lead="Solicitudes resueltas. Por privacidad se publican solo las iniciales de cada persona, salvo que autorice su nombre. Las denuncias nunca se publican."
         />
       </Band>
 

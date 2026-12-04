@@ -47,7 +47,7 @@ async function citizen(browser: Browser): Promise<{ ctx: BrowserContext; page: P
 async function lookup(page: Page, reference: string, secret: string) {
   await page.goto('/atencion/consultar');
   await page.getByLabel('Código', { exact: true }).fill(reference);
-  await page.getByLabel('Clave', { exact: true }).fill(secret);
+  await page.getByLabel('Frase clave', { exact: true }).fill(secret);
   await page.getByRole('button', { name: 'Consultar' }).click();
   await expect(page.locator('#caso-titulo')).toHaveText(reference);
 }

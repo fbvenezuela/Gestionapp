@@ -28,10 +28,10 @@ test.describe('de punta a punta en la computadora: llega, se asigna, se pide inf
   const CLOSING = `La persona confirmó y no queda nada pendiente ${RUN} (prueba).`;
   const flow = { reference: '', secret: '', caseUrl: '', photoHref: '', pdfHref: '', staffPhotoUrl: '' };
 
-  test('1) una persona manda una petición con un PDF desde la computadora y se lleva su comprobante', async ({ browser }) => {
+  test('1) una persona manda una sugerencia con un PDF desde la computadora y se lleva su comprobante', async ({ browser }) => {
     const c = await citizen(browser, DESKTOP);
     const page = c.page;
-    const k: Kind = { tipo: 'peticion', label: 'Petición', type: /^Petición/, category: /^Transporte/, categoryName: 'Transporte', municipality: 'Lobatera', heading: 'Solicitud recibida', servicesArea: false };
+    const k: Kind = { tipo: 'sugerencia', label: 'Sugerencia', type: /^Sugerencia/, category: /^Transporte/, categoryName: 'Transporte', municipality: 'Lobatera', heading: 'Solicitud recibida', servicesArea: false };
     await fillForm(page, k, { title: TITLE, description: DESCRIPTION, sector: `Sector de la parada ${RUN}` });
     await page.getByLabel('Elegir fotos o documentos').setInputFiles({ name: 'carta de la comunidad.pdf', mimeType: 'application/pdf', buffer: PDF });
     await expect(page.getByRole('list', { name: 'Archivos elegidos' }).getByText('carta de la comunidad.pdf')).toBeVisible();

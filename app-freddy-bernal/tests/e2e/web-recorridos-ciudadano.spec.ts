@@ -26,7 +26,7 @@ test.describe('un caso de cada tipo se manda y se sigue con su código, en el te
         const c = await citizen(browser, device);
         const page = c.page;
         const title = `${k.label} de la prueba de recorridos ${RUN} (prueba)`;
-        const withContact = k.tipo === 'peticion';
+        const withContact = k.tipo === 'acotacion';
         await fillForm(page, k, { title, description: `Lo cuento con el detalle que hace falta para atenderlo, ${where} (prueba).`, sector: `Sector ${k.tipo} ${RUN} ${where}` });
         if (k.tipo === 'denuncia') {
           // Only the approximate place: no reference field and no point were offered on the way.
@@ -80,7 +80,7 @@ test.describe('un caso de cada tipo se manda y se sigue con su código, en el te
       const row = coordination.page.getByRole('list', { name: 'Solicitudes', exact: true }).getByRole('link');
       await expect(row, `${s.reference} (${s.kind.tipo}, ${s.where})`).toHaveCount(1);
       await expect(row).toContainText(s.reference);
-      await expect(row).toContainText(s.kind.label);
+      await expect(row).toContainText(s.kind.panelLabel ?? s.kind.label);
       await expect(row).toContainText(`de la prueba de recorridos ${RUN}`);
     }
     await coordination.ctx.close();
@@ -177,8 +177,8 @@ test.describe('un envío repetido no crea otra solicitud', () => {
       committed = (await res.text()).match(/AC-\d{4}-[0-9A-HJKMNP-TV-Z]{6}/)?.[0] ?? '';
       await route.abort('failed');
     });
-    const k: Kind = { tipo: 'peticion', label: 'Petición', type: /^Petición/, category: /^Salud/, categoryName: 'Salud', municipality: 'Junín', heading: 'Solicitud recibida', servicesArea: false };
-    await fillForm(c.page, k, { title: `Petición que se reintenta ${token} (prueba)`, description: 'La respuesta se pierde en el camino y el teléfono vuelve a enviar (prueba).', sector: `Sector ${token}` });
+    const k: Kind = { tipo: 'sugerencia', label: 'Sugerencia', type: /^Sugerencia/, category: /^Transporte/, categoryName: 'Transporte', municipality: 'Junín', heading: 'Solicitud recibida', servicesArea: false };
+    await fillForm(c.page, k, { title: `Sugerencia que se reintenta ${token} (prueba)`, description: 'La respuesta se pierde en el camino y el teléfono vuelve a enviar (prueba).', sector: `Sector ${token}` });
     await toContactStep(c.page);
     await c.page.getByLabel(/Enviar como anónimo/).check();
     await c.page.getByLabel(/Leí el aviso de privacidad/).check();
@@ -202,10 +202,10 @@ test.describe('un envío repetido no crea otra solicitud', () => {
     const page = await ctx.newPage();
     await page.goto('/atencion/nueva');
     const form = page.locator('form').filter({ hasText: 'Formulario en una sola página' });
-    await form.getByLabel(/^Petición/).check();
-    await form.getByLabel('Categoría').selectOption({ label: 'Salud' });
+    await form.getByLabel(/^Sugerencia/).check();
+    await form.getByLabel('Categoría').selectOption({ label: 'Transporte' });
     await form.getByLabel(/^Municipio/).selectOption({ label: 'Junín' });
-    await form.getByLabel(/^Título/).fill(`Petición enviada dos veces ${token} (prueba)`);
+    await form.getByLabel(/^Título/).fill(`Sugerencia enviada dos veces ${token} (prueba)`);
     await form.getByLabel(/^Descripción/).fill('Un teléfono sin JavaScript manda el mismo formulario dos veces (prueba).');
     await form.getByLabel(/Enviar como anónimo/).check();
     await form.getByLabel(/Leí el aviso de privacidad/).check();

@@ -5,7 +5,7 @@ export type AttentionSection = 'inicio' | 'nueva' | 'consultar' | 'atendido';
 
 const LINKS: { key: AttentionSection; href: string; label: string }[] = [
   { key: 'inicio', href: '/atencion', label: 'Información general' },
-  { key: 'nueva', href: '/atencion/nueva', label: 'Nueva solicitud' },
+  { key: 'nueva', href: '/atencion/buzones', label: 'Buzones' },
   { key: 'consultar', href: '/atencion/consultar', label: 'Consultar mi solicitud' },
   { key: 'atendido', href: '/atencion/atendido', label: 'Casos atendidos' },
 ];
