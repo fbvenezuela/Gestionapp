@@ -136,7 +136,8 @@ test('con el contenido real (el de prueba, inventado): la banda lo dice, la port
   // The invented content's figures are not there: this server seeded the fixture.
   await expect(main.getByText(/Cifra inventada para la demostración/)).toHaveCount(0);
   // Its photos come from the fixture's folder (REAL_SITE_DIR; /api/archivos/web/<key>, through the image optimizer) and load.
-  const photo = main.locator('img[src*="api%2Farchivos%2Fweb"], img[src*="/api/archivos/web/"]').first();
+  // The first one on the phone's page (the first band's photo shows only from 1024 px: the next test).
+  const photo = main.locator('img[src*="api%2Farchivos%2Fweb"], img[src*="/api/archivos/web/"]').filter({ visible: true }).first();
   await photo.scrollIntoViewIfNeeded();
   await expect(photo).toBeVisible();
   await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
