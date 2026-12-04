@@ -58,8 +58,12 @@ export function MailboxesApp(props: Props) {
   // The door tapped on the home or the menu (a soft navigation keeps this module's memory); a new tab or a reload
   // finds none and shows the chooser.
   const [open, setOpen] = useState<DoorMailbox | null>(() => peekMailboxIntent());
-  useEffect(() => clearMailboxIntent(), []);
   const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    clearMailboxIntent();
+    // The doors answer from here on (the page is the browser's): the tests wait for it on a slow machine.
+    top.current?.setAttribute('data-mailboxes-ready', '1');
+  }, []);
   const choose = (m: DoorMailbox | null) => {
     setOpen(m);
     window.scrollTo({ top: 0 });
