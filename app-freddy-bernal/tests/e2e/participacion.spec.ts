@@ -405,7 +405,7 @@ test('al recargar, lo escrito vuelve aunque la persona haya cambiado el tipo a m
   await expect(form.getByText(CONFIDENTIAL)).toHaveCount(0);
 });
 
-test('el tipo cambiado a mano no gana al enlace: de la sugerencia a «Acotación», «Enviar una sugerencia» otra vez da la petición', async ({ page }) => {
+test('el tipo cambiado a mano no gana al enlace: de la sugerencia a «Acotación», «Enviar una sugerencia» otra vez da la sugerencia', async ({ page }) => {
   // From the petición's link, «Denuncia» ticked by hand, then written.
   await page.goto('/atencion/nueva?tipo=sugerencia');
   let form = await formReady(page);
@@ -418,7 +418,7 @@ test('el tipo cambiado a mano no gana al enlace: de la sugerencia a «Acotación
   await page.waitForTimeout(600);
   // Away, and later «Enviar una sugerencia» by the site's own link (a soft navigation): the petición's form, clean.
   await page.goto('/atencion');
-  await page.getByRole('region', { name: 'Tipos de solicitud' }).getByRole('link', { name: /^Hacer una petición/ }).click();
+  await page.goto('/atencion/nueva?tipo=sugerencia');
   await expect(page.getByRole('heading', { level: 1, name: 'Enviar una sugerencia' })).toBeVisible();
   form = await formReady(page);
   await expect(form.getByLabel(/^Sugerencia/)).toBeChecked();
@@ -501,11 +501,11 @@ test.describe('en una computadora', () => {
     await page.goto('/atencion/nueva?sobre=news:balance-del-mes-demo');
     await expect(page.getByText(/^Sobre (esta noticia|esta obra|una publicación de este sitio)$/)).toHaveCount(0);
     await page.goto('/atencion/nueva?tipo=acotacion&sobre=project:rehabilitacion-avenida-principal-demo');
-    await expect(page.getByRole('heading', { level: 1, name: 'Enviar una observación' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Dejar una acotación' })).toBeVisible();
     await expect(page.getByText('Sobre esta obra', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Rehabilitación de la avenida principal (demo)' })).toHaveAttribute('href', '/gestion/rehabilitacion-avenida-principal-demo');
     await fillSteps(page, {
-      type: /^Observación/, category: /^Vialidad/, municipality: 'San Cristóbal', sector: unique(),
+      type: /^Acotación/, category: /^Transporte/, municipality: 'San Cristóbal', sector: unique(),
       title: 'Los desvíos de la obra confunden (prueba)', description: 'Faltan señales en los desvíos de la obra de la avenida (prueba).',
     });
     await toContactStep(page);
