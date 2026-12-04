@@ -10,6 +10,7 @@ import { ParticipationNav } from '@/components/participation/participation-nav';
 import { RequestForm } from '@/components/participation/request-form';
 import { NoJsForm } from '@/components/participation/no-js-form';
 import { DemoDataWarning } from '@/components/participation/demo-warning';
+import { MailboxDoorLink } from '@/components/participation/road-map-loader';
 import { isRequestType } from '@/components/participation/form-core';
 import { PHOTO_CLEANING, TYPE_COPY } from '@/components/participation/words';
 import { getAttended } from '@/lib/web/cache';
@@ -32,13 +33,21 @@ export default async function NewRequestPage({ searchParams }: { searchParams: P
   const presetType = isRequestType(sp.tipo) ? sp.tipo : null;
   const [catalog, linked, attended] = await Promise.all([loadFormCatalog(), loadLinkedItem(typeof sp.sobre === 'string' ? sp.sobre : null), getAttended(1)]);
   const today = todayIso();
-  const title = presetType ? TYPE_COPY[presetType].action : 'Nueva solicitud';
+  const title = presetType ? TYPE_COPY[presetType].action : 'Otros trámites';
 
   return (
     <div className="w-full bg-ivory text-text">
       <Band className="pb-4 sm:pb-6">
         <ParticipationNav current="nueva" attended={attended.length > 0} />
         <PageIntro eyebrow="Atención ciudadana" title={title} lead="El formulario tiene cuatro pasos. No necesita registrarse." />
+        {presetType === 'reporte' ? (
+          <p className="mt-4 max-w-3xl border-l-4 border-text pl-4 text-lg text-text" data-via-hint>
+            ¿Es una vía?{' '}
+            <MailboxDoorLink mailbox="vias" className="underline underline-offset-4">
+              Use el Reporte de vías.
+            </MailboxDoorLink>
+          </p>
+        ) : null}
         <DemoDataWarning demo={isDemo()} className="mt-6 max-w-3xl" />
       </Band>
       <Band className="pt-4 sm:pt-6" inner="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">

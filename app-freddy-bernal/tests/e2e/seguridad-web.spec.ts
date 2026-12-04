@@ -56,7 +56,7 @@ test('una dirección vieja nunca manda a otro sitio', async ({ page }) => {
 test('la cookie de la consulta: solo bajo /atencion/consultar, httpOnly y SameSite=Strict', async ({ page }) => {
   await page.goto('/atencion/consultar');
   await page.getByLabel('Código', { exact: true }).fill(DEMR03.reference);
-  await page.getByLabel('Clave', { exact: true }).fill(DEMR03.secret);
+  await page.getByLabel('Frase clave', { exact: true }).fill(DEMR03.secret);
   await page.getByRole('button', { name: 'Consultar' }).click();
   await expect(page.getByText('Versión de prueba. No escriba datos reales.')).toBeVisible();
   const cookie = (await page.context().cookies()).find((c) => c.name === 'fb_consulta');

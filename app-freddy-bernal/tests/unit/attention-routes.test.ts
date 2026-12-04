@@ -54,7 +54,7 @@ const getCsv = (qs = '', headers: Record<string, string> = { 'sec-fetch-site': '
 const parse = (csv: string) => csv.replace(/^﻿/, '').trimEnd().split('\r\n').map((l) => l.split(';'));
 
 describe('exportar (CSV)', () => {
-  it('la coordinación: UTF-8 con BOM, «;», cabecera en español, las denuncias también; queda en el registro', async () => {
+  it('la coordinación: UTF-8 con BOM, «;», cabecera en español, sin denuncias (decisión 2 del 03/12/2026); queda en el registro', async () => {
     as('attention');
     const before = (await sysAll(`select id from public.audit_log where action = 'export'`)).length;
     const r = await getCsv();
@@ -67,9 +67,9 @@ describe('exportar (CSV)', () => {
     const lines = parse(await r.text());
     expect(lines[0].slice(0, 5)).toEqual(['Código', 'Tipo', 'Categoría', 'Estado', 'Prioridad']);
     expect(lines[0]).not.toContain('Correo');
-    const all = (await sysOne<{ n: number }>(`select count(*)::int as n from public.requests where duplicate_of is null and not is_spam`))!.n;
+    const all = (await sysOne<{ n: number }>(`select count(*)::int as n from public.requests where duplicate_of is null and not is_spam and type <> 'denuncia'`))!.n;
     expect(lines.length - 1).toBe(all);
-    expect(lines.some((l) => l[1] === 'Denuncia')).toBe(true);
+    expect(lines.some((l) => l[1] === 'Denuncia')).toBe(false);
     expect((await sysAll(`select id from public.audit_log where action = 'export'`)).length).toBe(before + 1);
   });
 

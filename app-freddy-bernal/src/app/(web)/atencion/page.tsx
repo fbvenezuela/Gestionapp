@@ -49,6 +49,8 @@ export default async function AttentionPage() {
             Envíe su caso al despacho del gobernador y sígalo con su código y su frase clave. No necesita registrarse.
           </p>
         </header>
+        {/* The kinds of request, for screen readers: the three mailboxes, then «Otros trámites». */}
+        <h2 className="sr-only">Tipos de solicitud</h2>
         <ul className="mt-8 flex flex-col border-t border-border lg:flex-row lg:border-b" aria-label="Buzones">
           {DOOR_MAILBOXES.map((m) => (
             <li key={m} className="border-b border-border lg:flex-1 lg:border-b-0 lg:border-r lg:last:border-r-0">
@@ -69,7 +71,7 @@ export default async function AttentionPage() {
 
       <Band className="bg-surface" aria-labelledby="procedimiento">
         <h2 id="procedimiento" className="text-3xl leading-tight tracking-tight sm:text-4xl">
-          Cómo funciona
+          Procedimiento
         </h2>
         <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
@@ -88,7 +90,7 @@ export default async function AttentionPage() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div>
             <h2 id="estados" className="text-3xl leading-tight tracking-tight sm:text-4xl">
-              Estados de un caso
+              Estados de una solicitud
             </h2>
             <p className="mt-4 text-[17px] leading-relaxed text-text-2">
               Cada cambio queda en el historial. Si hace falta más información, se le pregunta por esta misma vía. Cuando el caso se marque como
@@ -200,7 +202,7 @@ export default async function AttentionPage() {
             </ul>
           ) : (
             <Notice tone="info" title="Canal de atención">
-              Los casos se reciben únicamente a través de este sitio. {ANTI_FRAUD_NOTICE}
+              Las solicitudes se reciben únicamente a través de este sitio. {ANTI_FRAUD_NOTICE}
             </Notice>
           )}
         </div>

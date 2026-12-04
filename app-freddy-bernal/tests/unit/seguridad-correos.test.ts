@@ -70,7 +70,7 @@ const runAfters = async () => {
 const sys = <T>(q: string, p: unknown[] = []) => t.system((sql) => sql.query<T>(q, p));
 
 async function sendDenuncia(email: string) {
-  const [{ id: category }] = await sys<{ id: string }>(`select id from public.request_categories where slug = 'seguridad'`);
+  const [{ id: category }] = await sys<{ id: string }>(`select id from public.request_categories where slug = 'corrupcion-otro-hecho'`);
   const [{ id: municipality }] = await sys<{ id: string }>(`select id from public.territories where kind = 'municipality' and name = 'Torbes'`);
   const r = await actions.sendRequest({
     submissionKey: crypto.randomUUID(),

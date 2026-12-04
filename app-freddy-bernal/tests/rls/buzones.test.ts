@@ -347,6 +347,37 @@ describe('el mapa público de vías (decisión 10)', () => {
   });
 });
 
+describe('«¿Se suma?» del Reporte de vías (decisión 12)', () => {
+  it('cuenta los abiertos de la misma categoría a 100 m con punto guardado; sumarse da un comprobante propio; nunca un id', async () => {
+    const at = { lat: 7.9001, lng: -72.4001 };
+    const a = await submit(t, { category: 'via-puentes', lat: at.lat, lng: at.lng, municipality: 'Junín', sector: 'Sector del puente (prueba)' });
+    // About 60 m away, same category: counts; another category or 300 m away: does not.
+    await submit(t, { category: 'via-puentes', lat: 7.9006, lng: -72.4001, municipality: 'Junín', sector: 'Otro sector del puente (prueba)' });
+    await submit(t, { category: 'via-drenajes', lat: 7.9001, lng: -72.4002, municipality: 'Junín', sector: 'Sector del drenaje (prueba)' });
+    const similar = (lat: number, lng: number, category = 'via-puentes') =>
+      t.anon(async (sql) => (await sql.one<{ v: Record<string, unknown> }>(`select citizen.similar_road($1, $2, $3, $4, $5) as v`, [rateKey(), rateKey(), t.category(category), lat, lng]))!.v);
+    expect(await similar(at.lat, at.lng)).toEqual({ status: 'ok', count: 2 });
+    expect(await similar(7.9028, -72.4001)).toEqual({ status: 'ok', count: 0 });
+    expect(await similar(at.lat, at.lng, 'via-senalizacion')).toEqual({ status: 'ok', count: 0 });
+    const r = receipt();
+    const joined = await t.anon(async (sql) =>
+      (await sql.one<{ v: { status: string; kind: string; reference: string } }>(
+        `select citizen.join_road($1, $2, $3, $4, $5, $6, $7, $8) as v`,
+        [r.submissionKey, r.digest, rateKey(), rateKey(), 'AC-SVMA-7Q2K-4BNE-W8RT', t.category('via-puentes'), at.lat, at.lng],
+      ))!.v);
+    expect(joined).toMatchObject({ status: 'ok', kind: 'support', reference: 'AC-SVMA-7Q2K-4BNE-W8RT' });
+    expect(JSON.stringify(joined)).not.toContain(a.id);
+    expect((await t.system((sql) => sql.one<{ n: number }>(`select support_count as n from public.requests where id = $1`, [a.id])))!.n).toBe(1);
+    // Nothing open there: «none», and the app files the person's own report.
+    const r2 = receipt();
+    const none = await t.anon(async (sql) =>
+      (await sql.one<{ v: { status: string } }>(`select citizen.join_road($1, $2, $3, $4, $5, $6, $7, $8) as v`, [
+        r2.submissionKey, r2.digest, rateKey(), rateKey(), 'AC-SVMA-9QXP-4BNE-W8RT', t.category('via-puentes'), 8.5, -71.5,
+      ]))!.v);
+    expect(none).toEqual({ status: 'none' });
+  });
+});
+
 describe('«Casos atendidos» y la foto del después', () => {
   it('una denuncia nunca se publica, ni con el operador', async () => {
     await expect(call('coordinator', 'publish_attended', [den.id, 'Un resumen de lo atendido (prueba).', null])).rejects.toThrow(/No encontramos/);

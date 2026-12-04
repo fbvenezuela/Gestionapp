@@ -12,19 +12,23 @@ export {
   PUBLICATION_NOTICE,
 } from '@/lib/participation/notices';
 
+// «Otros trámites» (03/12/2026): the generic form keeps reporte (another problem), acotación, sugerencia and
+// reconocimiento; a petición and a denuncia have their mailbox (/atencion/buzones). On the web an «Observación» is said
+// «Acotación» («Dejar una acotación»); the panel keeps its name.
 const ACTION: Record<RequestType, string> = {
-  reporte: 'Hacer un reporte',
-  peticion: 'Hacer una petición',
-  acotacion: 'Enviar una observación',
+  reporte: 'Reportar otro problema',
+  peticion: 'Buzón de ayudas',
+  acotacion: 'Dejar una acotación',
   sugerencia: 'Enviar una sugerencia',
   reconocimiento: 'Enviar un reconocimiento',
-  denuncia: 'Hacer una denuncia',
+  denuncia: 'Buzón de corrupción',
 };
+const WEB_LABEL: Partial<Record<RequestType, string>> = { acotacion: 'Acotación' };
 
 /** How each kind is offered (the form's first step and «Tipos de solicitud» of /atencion): one hint per kind, the same
  * the home page's block shows (REQUEST_TYPE_HINT). */
 export const TYPE_COPY: Record<RequestType, { label: string; action: string; hint: string }> = Object.fromEntries(
-  (Object.keys(ACTION) as RequestType[]).map((t) => [t, { label: REQUEST_TYPE_LABEL[t], action: ACTION[t], hint: REQUEST_TYPE_HINT[t] }]),
+  (Object.keys(ACTION) as RequestType[]).map((t) => [t, { label: WEB_LABEL[t] ?? REQUEST_TYPE_LABEL[t], action: ACTION[t], hint: REQUEST_TYPE_HINT[t] }]),
 ) as Record<RequestType, { label: string; action: string; hint: string }>;
 
 /** What to write: the title's example and what the description should tell. */

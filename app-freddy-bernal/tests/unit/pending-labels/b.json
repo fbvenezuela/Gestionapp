@@ -1,0 +1,37 @@
+{
+  "paquete": "B",
+  "labels": [
+    {
+      "label": "Hacer un reporte",
+      "why": "El formulario genérico ahora es «Reportar otro problema» (Otros trámites); las vías van al «Reporte de vías» de /atencion/buzones."
+    },
+    {
+      "label": "Hacer una petición",
+      "why": "La petición es el «Buzón de ayudas» de /atencion/buzones; /atencion/nueva?tipo=peticion responde 308 a los buzones."
+    },
+    {
+      "label": "Hacer una denuncia",
+      "why": "La denuncia es el «Buzón de corrupción» de /atencion/buzones; /atencion/nueva?tipo=denuncia responde 308 a los buzones."
+    },
+    {
+      "label": "Denuncias confidenciales",
+      "why": "La banda de /atencion ahora se llama «Buzón de corrupción» y dice sus tres promesas."
+    },
+    {
+      "label": "Ejemplo de comprobante",
+      "why": "El comprobante de ejemplo de /atencion se quitó: el comprobante nuevo es código y frase clave."
+    },
+    {
+      "label": "Envío de la solicitud",
+      "why": "El primer paso del «Procedimiento» de /atencion ahora es «Elija el buzón»."
+    },
+    {
+      "label": "Pérdida de la clave",
+      "why": "La consulta pide la frase clave: el aparte se llama «Si perdió su frase»."
+    },
+    {
+      "label": "Solicitudes resueltas. Por privacidad se publican solo las iniciales de cada persona, salvo que autorice su nombre. De las denuncias solo se indica el municipio.",
+      "why": "«Casos atendidos» ya no publica denuncias (decisión 9): la entrada termina en «Las denuncias nunca se publican.»."
+    }
+  ]
+}

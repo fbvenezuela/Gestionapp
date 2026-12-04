@@ -91,6 +91,7 @@ describe('los filtros de la bandeja van en la dirección', () => {
     expect(referenceOf('ac 2026 k7qm2h')).toBe('AC-2026-K7QM2H');
     expect(referenceOf('AC-2O26-K7QM2H')).toBe('AC-2026-K7QM2H');
     expect(referenceOf('hueco en la avenida')).toBeNull();
+    expect(referenceOf('ac 7k2m 9qxp 4bne w8rt')).toBe('AC-7K2M-9QXP-4BNE-W8RT');
     expect(referencePrefix('ac-2026-k7')).toBe('AC-2026-K7');
     expect(referencePrefix('AC-2026')).toBeNull();
     expect(referencePrefix('agua')).toBeNull();
@@ -154,7 +155,8 @@ describe('los avisos de casos vencidos o quietos', () => {
     expect(alertRecipients({ type: 'reporte', assigneeId: 'a1', areaId: 'A' }, staff).sort()).toEqual(['a1', 'c1', 'c2']);
     expect(alertRecipients({ type: 'reporte', assigneeId: null, areaId: 'A' }, staff).sort()).toEqual(['a1', 'a2', 'c1', 'c2']);
     expect(alertRecipients({ type: 'reporte', assigneeId: null, areaId: null }, staff).sort()).toEqual(['c1', 'c2']);
-    expect(alertRecipients({ type: 'denuncia', assigneeId: null, areaId: null }, staff).sort()).toEqual(['c1', 'c2', 'd1']);
+    // A denuncia: only the complaints operators (decision 2 of 03/12/2026), never the coordination.
+    expect(alertRecipients({ type: 'denuncia', assigneeId: null, areaId: null }, staff).sort()).toEqual(['d1']);
     // The person it is assigned to works it even from another area (can_work_request); someone who lost the role is not
     // «its responsible» any more: the area hears instead.
     expect(alertRecipients({ type: 'reporte', assigneeId: 'b1', areaId: 'A' }, staff).sort()).toEqual(['b1', 'c1', 'c2']);
@@ -163,7 +165,8 @@ describe('los avisos de casos vencidos o quietos', () => {
 
   it('el aviso dice el código y qué pasa, nada de lo que escribió la persona', () => {
     expect(alertNotice({ reference: 'AC-2026-K7QM2H', reason: 'overdue', staleDays: 5, type: 'reporte' })).toEqual({ title: 'Solicitud vencida: AC-2026-K7QM2H', body: 'Pasó su fecha comprometida y sigue abierta.' });
-    expect(alertNotice({ reference: 'AC-2026-K7QM2H', reason: 'stale', staleDays: 7, type: 'denuncia' }).title).toBe('Denuncia sin movimiento: AC-2026-K7QM2H');
+    // A denuncia's notice carries no code.
+    expect(alertNotice({ reference: 'AC-2026-K7QM2H', reason: 'stale', staleDays: 7, type: 'denuncia' }).title).toBe('Denuncia sin movimiento');
   });
 });
 
@@ -182,8 +185,9 @@ describe('cada rol con lo suyo (D-93)', () => {
     expect(deskAccess(['attention_coordinator']).auditLog).toBe(false);
   });
 
-  it('una denuncia solo la buscan la coordinación y denuncias', () => {
-    expect(typesFor(['attention_coordinator'])).toEqual([...REQUEST_TYPES]);
+  it('una denuncia solo la busca el operador de denuncias (decisión 2 del 03/12/2026)', () => {
+    expect(typesFor(['attention_coordinator'])).toEqual(REQUEST_TYPES.filter((t) => t !== 'denuncia'));
+    expect(typesFor(['attention_coordinator', 'complaints_operator'])).toEqual([...REQUEST_TYPES]);
     expect(typesFor(['complaints_operator'])).toEqual(['denuncia']);
     for (const r of ['reports_operator', 'auditor', 'boss']) expect(typesFor([r]), r).not.toContain('denuncia');
   });

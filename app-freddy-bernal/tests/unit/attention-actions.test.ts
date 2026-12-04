@@ -315,15 +315,22 @@ describe('los avisos del cron: vencidas y sin movimiento', () => {
     expect(first.notified).toBeGreaterThan(0);
     const notices = h.notices as Notice[];
     expect(notices.every((x) => x.kind === 'attention_overdue' || x.kind === 'attention_stale')).toBe(true);
+    const titles = await sysAll<{ id: string; type: string }>(`select id, type from public.requests`);
+    const typeOf = new Map(titles.map((r) => [r.id, r.type]));
     for (const x of notices) {
-      expect(x.title).toMatch(/^(Solicitud|Denuncia) (vencida|sin movimiento): AC-\d{4}-[0-9A-Z]{6}$/);
-      expect(x.userIds).toContain(ID('attention'));
+      const denuncia = typeOf.get(x.link!.split('/').pop()!) === 'denuncia';
+      // A denuncia's notice: only the complaints operator, and without its code (decision 2 of 03/12/2026).
+      if (denuncia) {
+        expect(x.title).toMatch(/^Denuncia (vencida|sin movimiento)$/);
+        expect(x.userIds).not.toContain(ID('attention'));
+      } else {
+        expect(x.title).toMatch(/^Solicitud (vencida|sin movimiento): AC-(\d{4}-[0-9A-Z]{6}|[0-9A-Z]{4}(-[0-9A-Z]{4}){3})$/);
+        expect(x.userIds).toContain(ID('attention'));
+      }
       expect(x.link).toMatch(/^\/admin\/atencion\/[0-9a-f-]{36}$/);
       expect(x.email).toBeFalsy();
     }
     // A denuncia's notice never reaches a responsible of an area or the auditor.
-    const titles = await sysAll<{ id: string; type: string }>(`select id, type from public.requests`);
-    const typeOf = new Map(titles.map((r) => [r.id, r.type]));
     for (const x of notices.filter((y) => typeOf.get(y.link!.split('/').pop()!) === 'denuncia')) {
       expect(x.userIds).not.toContain(ID('servicesLead'));
       expect(x.userIds).not.toContain(ID('auditView'));

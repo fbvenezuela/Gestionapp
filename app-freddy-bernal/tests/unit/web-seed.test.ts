@@ -24,7 +24,7 @@ describe('la semilla de la web pública', () => {
         pages: await count(`public.web_items where kind = 'page'`),
         versions: await count('public.web_versions'),
       };
-      expect(before).toEqual({ municipalities: 29, parishes: 0, areas: 4, categories: 10, settings: 10, pages: 6, versions: 6 });
+      expect(before).toEqual({ municipalities: 29, parishes: 0, areas: 4, categories: 29, settings: 10, pages: 6, versions: 6 });
       await db.exec(`update public.request_categories set name = 'Agua potable' where slug = 'agua';
                      update public.web_settings set value = '"Texto del equipo"' where key = 'site.demo_banner';
                      update public.web_items set draft = jsonb_set(draft, '{title}', '"Portada del equipo"') where slug = 'inicio'`);
@@ -43,8 +43,10 @@ describe('la semilla de la web pública', () => {
                 (select value from public.web_settings where key = 'site.demo_banner') as b,
                 (select draft ->> 'title' from public.web_items where slug = 'inicio') as c`);
       expect(kept.rows[0]).toEqual({ a: 'Agua potable', b: 'Texto del equipo', c: 'Portada del equipo' });
-      // Every category has its area; the limits and the due days are in the settings.
-      expect(await count('public.request_categories where default_area_id is null')).toBe(0);
+      // Every category has its area but the corruption mailbox's (a denuncia never goes to an area); the limits and the due
+      // days are in the settings.
+      expect(await count(`public.request_categories where default_area_id is null and mailbox <> 'corrupcion'`)).toBe(0);
+      expect(await count(`public.request_categories where mailbox = 'corrupcion' and default_area_id is null`)).toBe(5);
       const s = await db.query<{ key: string }>(`select key from public.app_settings where key like 'participation.%' order by key`);
       expect(s.rows.map((r) => r.key)).toEqual(['participation.due_days_by_priority', 'participation.rate_limits']);
       // Nothing of it is public before someone publishes it.

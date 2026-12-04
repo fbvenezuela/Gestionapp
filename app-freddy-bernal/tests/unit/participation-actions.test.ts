@@ -114,8 +114,8 @@ describe('enviar una solicitud', () => {
     expect(JSON.stringify(r)).not.toContain(r0.secret);
     // The demo writes it to the outbox only: the receipt never says «Se envió un correo».
     expect(ok.emailed).toBe(false);
-    // The device cookie: first party, httpOnly, a year.
-    expect(h.jar.get('fb_dispositivo')?.opts).toMatchObject({ httpOnly: true, sameSite: 'lax', path: '/' });
+    // No device cookie any more (decision 6 of 03/12/2026): the limits no longer follow a browser.
+    expect(h.jar.has('fb_dispositivo')).toBe(false);
     const row = (await sys<{ secret_digest: string; title: string; name_enc: string | null; email_enc: string | null }>(
       `select r.secret_digest, r.title, c.name_enc, c.email_enc from public.requests r left join public.request_contacts c on c.request_id = r.id where r.reference = $1`,
       [ok.reference],
@@ -232,14 +232,15 @@ describe('enviar una solicitud', () => {
       const sent = fetchMock.mock.calls.at(-1)!;
       expect(String(sent[0])).toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify');
       expect((sent[1] as { body: URLSearchParams }).body.get('secret')).toBe('secreto-de-prueba');
-      expect((sent[1] as { body: URLSearchParams }).body.get('remoteip')).toBe(h.ip);
+      // Cloudflare is never told the person's address (decision 6 of 03/12/2026).
+      expect((sent[1] as { body: URLSearchParams }).body.get('remoteip')).toBeNull();
     } finally {
       Object.assign(env.turnstile, before);
     }
   });
 
-  it('límite persistente: el sexto envío seguido desde el mismo teléfono se rechaza con un mensaje claro', async () => {
-    for (let i = 0; i < 5; i++) expect(await actions.sendRequest({ ...receipt(), input: report() }), `envío ${i + 1}`).toMatchObject({ ok: true });
+  it('límite persistente: el envío 21 del día desde la misma red se rechaza con un mensaje claro', async () => {
+    for (let i = 0; i < 20; i++) expect(await actions.sendRequest({ ...receipt(), input: report() }), `envío ${i + 1}`).toMatchObject({ ok: true });
     const sixth = await actions.sendRequest({ ...receipt(), input: report() });
     expect(sixth).toMatchObject({ ok: false, code: 'rate' });
     expect((sixth as { error: string }).error).toBe('Se hicieron demasiados intentos seguidos. Espere unos minutos e intente de nuevo.');
@@ -284,15 +285,15 @@ describe('el formulario sin JavaScript', () => {
   function form(key: string, over: Record<string, string> = {}) {
     const fd = new FormData();
     const fields: Record<string, string> = {
-      submissionKey: key, type: 'peticion', categoryId: cat('salud'), municipalityId: muni('Junín'), sector: 'Sector rural (prueba)',
-      title: 'Jornada de vacunación (prueba)', description: 'Pedimos una jornada de vacunación para los niños del sector (prueba).',
+      submissionKey: key, type: 'sugerencia', categoryId: cat('transporte'), municipalityId: muni('Junín'), sector: 'Sector rural (prueba)',
+      title: 'Una ruta para el sector (prueba)', description: 'Sugerimos una ruta de transporte que llegue hasta el sector (prueba).',
       anonymous: 'on', privacyAccepted: 'on', ...over,
     };
     for (const [k, v] of Object.entries(fields)) fd.set(k, v);
     return fd;
   }
 
-  it('el servidor hace la clave; el mismo formulario otra vez da el mismo comprobante; desde otro teléfono no da nada', async () => {
+  it('el servidor hace la clave; el mismo formulario otra vez da el mismo comprobante, sin galleta de dispositivo', async () => {
     const key = crypto.randomUUID();
     const a = await actions.sendRequestWithoutJs(null, form(key));
     expect(a).toMatchObject({ status: 'sent', kind: 'request' });
@@ -301,16 +302,15 @@ describe('el formulario sin JavaScript', () => {
     expect(sent.reference).toMatch(REFERENCE_PATTERN);
     const b = await actions.sendRequestWithoutJs(null, form(key));
     expect(b).toMatchObject({ status: 'sent', reference: sent.reference, secret: sent.secret });
+    // Decision 6 of 03/12/2026: no device cookie, so the secret comes from the page's own key (made for this visit).
     h.jar.clear();
-    const other = await actions.sendRequestWithoutJs(null, form(key));
-    expect(other).toMatchObject({ status: 'error' });
-    expect(JSON.stringify(other)).not.toContain(sent.secret);
-    expect(JSON.stringify(other)).not.toContain(sent.reference);
+    expect(await actions.sendRequestWithoutJs(null, form(key))).toMatchObject({ status: 'sent', reference: sent.reference });
+    expect(h.jar.has('fb_dispositivo')).toBe(false);
   });
 
   it('los errores vuelven por campo, con lo que la persona escribió (nunca una clave)', async () => {
     const r = await actions.sendRequestWithoutJs(null, form(crypto.randomUUID(), { title: 'x', privacyAccepted: '' }));
-    expect(r).toMatchObject({ status: 'error', values: { title: 'x', type: 'peticion' } });
+    expect(r).toMatchObject({ status: 'error', values: { title: 'x', type: 'sugerencia' } });
     const e = r as Extract<typeof r, { status: 'error' }>;
     expect(e.fieldErrors?.title).toBeTruthy();
     expect(e.fieldErrors?.privacyAccepted).toBeTruthy();
@@ -335,7 +335,7 @@ describe('consultar mi solicitud', () => {
       await lookup('hola', DEMR03.secret),
       await lookup(DEMR03.reference, 'corta'),
     ];
-    for (const a of answers) expect(a).toEqual({ status: 'error', error: NOT_FOUND, reference: expect.any(String) });
+    for (const a of answers) expect(a).toMatchObject({ status: 'error', error: NOT_FOUND, reference: expect.any(String) });
     expect(h.jar.has(LOOKUP_COOKIE)).toBe(false);
     // Empty fields say which one is missing (that reveals nothing).
     expect(await lookup('', '')).toMatchObject({ status: 'error', fieldErrors: { reference: expect.any(String), secret: expect.any(String) } });
@@ -487,7 +487,8 @@ describe('los archivos', () => {
     const own = await get(id);
     expect(own.status).toBe(200);
     expect(own.headers.get('Content-Type')).toBe('image/jpeg');
-    expect(own.headers.get('Content-Disposition')).toMatch(/^attachment; filename="AC-\d{4}-DEMR03-adjunto\.jpg"$/);
+    // Never the code in the file's name (decision 7 of 03/12/2026: «foto»).
+    expect(own.headers.get('Content-Disposition')).toMatch(/^attachment; filename="foto\.jpg"$/);
     expect(own.headers.get('Cache-Control')).toBe('private, no-store');
     const other = (await sys<{ id: string }>(
       `select a.id from public.request_attachments a join public.requests r on r.id = a.request_id where r.reference <> $1 order by a.created_at limit 1`,

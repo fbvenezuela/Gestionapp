@@ -80,18 +80,20 @@ async function readReceipt(page: Page) {
 async function lookup(page: Page, reference: string, secret: string) {
   await page.goto('/atencion/consultar');
   await page.getByLabel('Código', { exact: true }).fill(reference);
-  await page.getByLabel('Clave', { exact: true }).fill(secret);
+  await page.getByLabel('Frase clave', { exact: true }).fill(secret);
   await page.getByRole('button', { name: 'Consultar' }).click();
 }
 
 test('«Atención ciudadana» se lee en el teléfono: los dos botones grandes, los pasos, las preguntas y el aviso de emergencias', async ({ page }) => {
   await page.goto('/atencion');
   await expect(page.getByRole('heading', { level: 1, name: 'Atención ciudadana' })).toBeVisible();
-  // The page's own big button, in its title block (the attention desk's small menu has a «Nueva solicitud» too).
-  await expect(page.locator('#contenido header').getByRole('link', { name: 'Nueva solicitud' })).toHaveAttribute('href', '/atencion/nueva');
+  // The three mailboxes first, each to the one neutral address (03/12/2026).
+  const doors = page.locator('#contenido').getByRole('list', { name: 'Buzones' });
+  for (const name of ['Buzón de ayudas', 'Reporte de vías', 'Buzón de corrupción']) {
+    await expect(doors.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute('href', '/atencion/buzones');
+  }
   await expect(page.getByRole('link', { name: /^Consultar mi solicitud$/ }).last()).toBeVisible();
   await expect(page.getByText('Esto no es un servicio de emergencias.').first()).toBeVisible();
-  await expect(page.getByText(/acuda también a las autoridades competentes/).first()).toBeVisible();
   // The FAQs of the group «atencion» (demo) open on tap; no invented contacts: the empty state.
   await page.getByText('¿Qué pasa si pierdo la clave? (demo)').click();
   await expect(page.getByText(/La clave no se puede recuperar/).first()).toBeVisible();
@@ -107,7 +109,7 @@ test('«Atención ciudadana» se lee en el teléfono: los dos botones grandes, l
  */
 async function reportWithPhoto(page: Page, where: string) {
   await page.goto('/atencion/nueva?tipo=reporte');
-  await expect(page.getByRole('heading', { level: 1, name: 'Hacer un reporte' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Reportar otro problema' })).toBeVisible();
   await axe(page, `paso 1 (${where})`);
   await fillSteps(page, {
     type: /^Reporte/, category: /^Agua/, municipality: 'Torbes', sector: unique(), reference: 'Frente a la bodega (prueba)',
@@ -178,26 +180,18 @@ test('un reporte con una foto: comprobante en PDF, consulta con la clave, la fot
 });
 
 const KINDS = [
-  { tipo: 'peticion', type: /^Petición/, category: /^Salud/, municipality: 'Junín', title: 'Jornada de vacunación (prueba)', heading: 'Solicitud recibida' },
-  { tipo: 'acotacion', type: /^Observación/, category: /^Vialidad/, municipality: undefined, title: 'Faltan señales en los desvíos (prueba)', heading: 'Solicitud recibida' },
+  { tipo: 'acotacion', type: /^Acotación/, category: /^Transporte/, municipality: undefined, title: 'Faltan señales en los desvíos (prueba)', heading: 'Solicitud recibida' },
   { tipo: 'sugerencia', type: /^Sugerencia/, category: /^Transporte/, municipality: undefined, title: 'Publicar las rutas del transporte (prueba)', heading: 'Solicitud recibida' },
   { tipo: 'reconocimiento', type: /^Reconocimiento/, category: /^Educación/, municipality: 'Michelena', title: 'Gracias por arreglar la escuela (prueba)', heading: 'Solicitud recibida' },
-  { tipo: 'denuncia', type: /^Denuncia/, category: /^Seguridad/, municipality: 'Cárdenas', title: 'Cobro irregular por un trámite (prueba)', heading: 'Solicitud recibida' },
 ] as const;
 
 for (const k of KINDS) {
   test(`una ${k.tipo} llega y da su comprobante`, async ({ page }) => {
     await page.goto(`/atencion/nueva?tipo=${k.tipo}`);
-    if (k.tipo === 'denuncia') await expect(page.getByText(/acuda también a las autoridades competentes/).first()).toBeVisible();
     await page.getByLabel(k.category).check();
     await next(page);
     if (k.municipality) await page.getByLabel(/^Municipio/).selectOption({ label: k.municipality });
     await page.getByLabel(/Parroquia, localidad o sector/).fill(unique());
-    if (k.tipo === 'denuncia') {
-      // A denuncia carries only the approximate place: no reference and no point.
-      await expect(page.getByLabel(/^Punto de referencia/)).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Usar mi ubicación' })).toHaveCount(0);
-    }
     await next(page);
     await page.getByLabel(/^Título/).fill(k.title);
     await page.getByLabel(/^Descripción/).fill('Lo cuento con el detalle que hace falta para atenderlo (prueba).');
@@ -205,7 +199,6 @@ for (const k of KINDS) {
     await sendAnonymous(page);
     await readReceipt(page);
     await expect(page.getByRole('heading', { level: 2, name: k.heading })).toBeVisible();
-    if (k.tipo === 'denuncia') await expect(page.getByText(/acuda también a las autoridades competentes/).first()).toBeVisible();
   });
 }
 
@@ -260,12 +253,12 @@ test('un reintento (la respuesta se perdió) no crea otra solicitud: vuelve el m
     committed = (await res.text()).match(/AC-\d{4}-[0-9A-HJKMNP-TV-Z]{6}/)?.[0] ?? '';
     await route.abort('failed');
   });
-  await page.goto('/atencion/nueva?tipo=peticion');
-  await page.getByLabel(/^Salud/).check();
+  await page.goto('/atencion/nueva?tipo=sugerencia');
+  await page.getByLabel(/^Transporte/).check();
   await next(page);
   await page.getByLabel(/^Municipio/).selectOption({ label: 'Junín' });
   await next(page);
-  await page.getByLabel(/^Título/).fill('Una petición que se reintenta (prueba)');
+  await page.getByLabel(/^Título/).fill('Una sugerencia que se reintenta (prueba)');
   await page.getByLabel(/^Descripción/).fill('La respuesta se pierde en el camino y el teléfono vuelve a enviar (prueba).');
   await toContactStep(page);
   await sendAnonymous(page);
@@ -281,14 +274,14 @@ test('un reintento (la respuesta se perdió) no crea otra solicitud: vuelve el m
 
 test('«Apoyar este reporte»: con reportes abiertos del mismo problema en el mismo sitio, apoyar da un código propio que sigue el caso', async ({ page }) => {
   await page.goto('/atencion/nueva?tipo=reporte');
-  await page.getByLabel(/^Vialidad/).check();
+  await page.getByLabel(/^Ambiente y aseo/).check();
   await next(page);
   await page.getByLabel(/^Municipio/).selectOption({ label: 'San Cristóbal' });
-  await page.getByLabel(/Parroquia, localidad o sector/).fill('Sector centro (demo)');
+  await page.getByLabel(/Parroquia, localidad o sector/).fill('Sector este (demo)');
   await next(page);
   // Only how many, never their texts, photos or names.
   await expect(page.getByRole('heading', { name: /^Hay \d+ reportes? abiertos? del mismo problema cerca de ese lugar\.$/ })).toBeVisible();
-  await expect(page.getByText('Hueco grande en la avenida principal (demo)')).toHaveCount(0);
+  await expect(page.getByText('No pasa el camión del aseo (demo)')).toHaveCount(0);
   await axe(page, 'reportes parecidos');
   await page.getByRole('button', { name: 'Apoyar este reporte' }).click();
   await page.getByLabel(/^Comentario/).fill('También me cuesta pasar por ahí (prueba).');
@@ -301,7 +294,7 @@ test('«Apoyar este reporte»: con reportes abiertos del mismo problema en el mi
   await lookup(page, reference, secret);
   await expect(page.locator('#caso-titulo')).toHaveText(reference);
   await expect(page.getByText('Su apoyo a un reporte')).toBeVisible();
-  await expect(page.getByText('Hueco grande en la avenida principal (demo)')).toHaveCount(0);
+  await expect(page.getByText('No pasa el camión del aseo (demo)')).toHaveCount(0);
   await expect(page.getByText('También me cuesta pasar por ahí (prueba).')).toBeVisible();
 });
 
@@ -329,8 +322,8 @@ test('la ubicación, solo si la persona quiere: «Usar mi ubicación» y el mapa
 });
 
 test('lo escrito sigue ahí después de recargar la página', async ({ page }) => {
-  await page.goto('/atencion/nueva?tipo=peticion');
-  await page.getByLabel(/^Salud/).check();
+  await page.goto('/atencion/nueva?tipo=sugerencia');
+  await page.getByLabel(/^Transporte/).check();
   await next(page);
   await page.getByLabel(/^Municipio/).selectOption({ label: 'Junín' });
   await page.getByLabel(/Parroquia, localidad o sector/).fill('Sector que no se pierde (prueba)');
@@ -355,51 +348,38 @@ async function formReady(page: Page) {
   return form;
 }
 
-test('en una misma pestaña, el tipo del enlace gana al borrador: de la denuncia a la petición, nada de la denuncia', async ({ page }) => {
+test('en una misma pestaña, el tipo del enlace gana al borrador: de la acotación a la sugerencia, nada de la acotación', async ({ page }) => {
   // The denuncia's form, left with nothing written (an old version kept that draft and showed it on the petición page).
-  await page.goto('/atencion/nueva?tipo=denuncia');
+  await page.goto('/atencion/nueva?tipo=acotacion');
   let form = await formReady(page);
-  await expect(form.getByLabel(/^Denuncia/)).toBeChecked();
-  await expect(form.getByText(CONFIDENTIAL)).toBeVisible();
+  await expect(form.getByLabel(/^Acotación/)).toBeChecked();
   await page.waitForTimeout(600);
   // The petición's, in the same tab: «Petición» ticked, no confidential notice, nothing «recovered».
-  await page.goto('/atencion/nueva?tipo=peticion');
-  await expect(page.getByRole('heading', { level: 1, name: 'Hacer una petición' })).toBeVisible();
+  await page.goto('/atencion/nueva?tipo=sugerencia');
+  await expect(page.getByRole('heading', { level: 1, name: 'Enviar una sugerencia' })).toBeVisible();
   form = await formReady(page);
-  await expect(form.getByLabel(/^Petición/)).toBeChecked();
-  await expect(form.getByLabel(/^Denuncia/)).not.toBeChecked();
+  await expect(form.getByLabel(/^Sugerencia/)).toBeChecked();
+  await expect(form.getByLabel(/^Acotación/)).not.toBeChecked();
   await expect(form.getByText(CONFIDENTIAL)).toHaveCount(0);
-  await expect(page.getByText(RESTORED)).toHaveCount(0);
-  // A link of the site from the denuncia to another form is a soft navigation (a page's state survives it): the new
-  // form starts clean too.
-  await page.goto('/atencion/nueva?tipo=denuncia');
-  await formReady(page);
-  await page.getByRole('navigation', { name: 'Atención ciudadana' }).getByRole('link', { name: 'Nueva solicitud' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Nueva solicitud' })).toBeVisible();
-  form = page.locator('.js-only');
-  await expect(form.getByRole('heading', { level: 2, name: 'Tipo de solicitud' })).toBeVisible();
-  await expect(form.locator('input[name="type"]:checked')).toHaveCount(0);
-  await expect(form.getByText(CONFIDENTIAL)).toHaveCount(0);
-  await expect(form.getByText('Elija una categoría de la lista.')).toHaveCount(0);
   await expect(page.getByText(RESTORED)).toHaveCount(0);
 });
 
 test('lo escrito para un tipo vuelve al abrir ese tipo otra vez en la pestaña, aunque en medio se abra otro', async ({ page }) => {
-  await page.goto('/atencion/nueva?tipo=peticion');
-  await page.getByLabel(/^Salud/).check();
+  await page.goto('/atencion/nueva?tipo=sugerencia');
+  await page.getByLabel(/^Transporte/).check();
   await next(page);
   await page.getByLabel(/^Municipio/).selectOption({ label: 'Junín' });
   const sector = unique();
   await page.getByLabel(/Parroquia, localidad o sector/).fill(sector);
   await page.waitForTimeout(600);
   // Another kind: its own form, with nothing of the petición.
-  await page.goto('/atencion/nueva?tipo=denuncia');
+  await page.goto('/atencion/nueva?tipo=acotacion');
   const form = await formReady(page);
-  await expect(form.getByLabel(/^Denuncia/)).toBeChecked();
+  await expect(form.getByLabel(/^Acotación/)).toBeChecked();
   await expect(page.getByText(RESTORED)).toHaveCount(0);
   await page.waitForTimeout(600);
   // The petición again: what was written comes back, where it was.
-  await page.goto('/atencion/nueva?tipo=peticion');
+  await page.goto('/atencion/nueva?tipo=sugerencia');
   await expect(page.getByText(RESTORED)).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: /^Lugar/ })).toBeVisible();
   await expect(page.getByLabel(/Parroquia, localidad o sector/)).toHaveValue(sector);
@@ -407,10 +387,10 @@ test('lo escrito para un tipo vuelve al abrir ese tipo otra vez en la pestaña, 
 
 test('al recargar, lo escrito vuelve aunque la persona haya cambiado el tipo a mano', async ({ page }) => {
   // From the denuncia's link, «Petición» ticked by hand, then written.
-  await page.goto('/atencion/nueva?tipo=denuncia');
+  await page.goto('/atencion/nueva?tipo=acotacion');
   const form = await formReady(page);
-  await form.getByLabel(/^Petición/).check();
-  await page.getByLabel(/^Salud/).check();
+  await form.getByLabel(/^Sugerencia/).check();
+  await page.getByLabel(/^Transporte/).check();
   await next(page);
   await page.getByLabel(/^Municipio/).selectOption({ label: 'Junín' });
   const sector = unique();
@@ -421,40 +401,39 @@ test('al recargar, lo escrito vuelve aunque la persona haya cambiado el tipo a m
   await expect(page.getByText(RESTORED)).toBeVisible();
   await expect(page.getByLabel(/Parroquia, localidad o sector/)).toHaveValue(sector);
   await page.getByRole('button', { name: 'Volver al paso 1: Tipo' }).click();
-  await expect(form.getByLabel(/^Petición/)).toBeChecked();
+  await expect(form.getByLabel(/^Sugerencia/)).toBeChecked();
   await expect(form.getByText(CONFIDENTIAL)).toHaveCount(0);
 });
 
-test('el tipo cambiado a mano no gana al enlace: de la petición a «Denuncia», «Hacer una petición» otra vez da la petición', async ({ page }) => {
+test('el tipo cambiado a mano no gana al enlace: de la sugerencia a «Acotación», «Enviar una sugerencia» otra vez da la petición', async ({ page }) => {
   // From the petición's link, «Denuncia» ticked by hand, then written.
-  await page.goto('/atencion/nueva?tipo=peticion');
+  await page.goto('/atencion/nueva?tipo=sugerencia');
   let form = await formReady(page);
-  await form.getByLabel(/^Denuncia/).check();
-  await expect(form.getByText(CONFIDENTIAL)).toBeVisible();
-  await page.getByLabel(/^Seguridad/).check();
+  await form.getByLabel(/^Acotación/).check();
+  await page.getByLabel(/^Agua/).check();
   await next(page);
   await page.getByLabel(/^Municipio/).selectOption({ label: 'Cárdenas' });
   const sector = unique();
   await page.getByLabel(/Parroquia, localidad o sector/).fill(sector);
   await page.waitForTimeout(600);
-  // Away, and later «Hacer una petición» by the site's own link (a soft navigation): the petición's form, clean.
+  // Away, and later «Enviar una sugerencia» by the site's own link (a soft navigation): the petición's form, clean.
   await page.goto('/atencion');
   await page.getByRole('region', { name: 'Tipos de solicitud' }).getByRole('link', { name: /^Hacer una petición/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Hacer una petición' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Enviar una sugerencia' })).toBeVisible();
   form = await formReady(page);
-  await expect(form.getByLabel(/^Petición/)).toBeChecked();
-  await expect(form.getByLabel(/^Denuncia/)).not.toBeChecked();
+  await expect(form.getByLabel(/^Sugerencia/)).toBeChecked();
+  await expect(form.getByLabel(/^Acotación/)).not.toBeChecked();
   await expect(form.getByText(CONFIDENTIAL)).toHaveCount(0);
   await expect(page.getByText(RESTORED)).toHaveCount(0);
   // A reload shows that page as it was left: the petición, still clean.
   await page.waitForTimeout(600);
   await page.reload();
   form = await formReady(page);
-  await expect(form.getByLabel(/^Petición/)).toBeChecked();
+  await expect(form.getByLabel(/^Sugerencia/)).toBeChecked();
   await expect(form.getByText(CONFIDENTIAL)).toHaveCount(0);
   await expect(page.getByText(RESTORED)).toHaveCount(0);
   // What was written is not lost: the denuncia's own link brings it back.
-  await page.goto('/atencion/nueva?tipo=denuncia');
+  await page.goto('/atencion/nueva?tipo=acotacion');
   await expect(page.getByText(RESTORED)).toBeVisible();
   await expect(page.getByLabel(/Parroquia, localidad o sector/)).toHaveValue(sector);
 });
@@ -466,7 +445,9 @@ test('«Casos atendidos»: casos publicados sin datos personales, las denuncias 
   await page.getByLabel('Municipio').selectOption({ label: 'Bolívar' });
   await page.getByRole('button', { name: 'Filtrar' }).click();
   await expect(page).toHaveURL(/municipio=bolivar/);
-  await expect(page.getByText('Denuncia atendida en el municipio Bolívar.')).toBeVisible();
+  // A denuncia is never published (decision 9 of 03/12/2026).
+  await expect(page.getByText(/Denuncia atendida/)).toHaveCount(0);
+  await expect(page.getByText(/Se cambió la bomba del sector alto/)).toBeVisible();
   await noSideScroll(page);
   await axe(page, 'casos atendidos');
   await page.goto('/atencion/atendido?municipio=ayacucho');
@@ -482,10 +463,10 @@ test.describe('sin JavaScript', () => {
     await page.goto('/atencion/nueva');
     const form = page.locator('form').filter({ hasText: 'Formulario en una sola página' });
     await expect(form).toBeVisible();
-    await form.getByLabel(/^Petición/).check();
-    await form.getByLabel('Categoría').selectOption({ label: 'Salud' });
+    await form.getByLabel(/^Sugerencia/).check();
+    await form.getByLabel('Categoría').selectOption({ label: 'Transporte' });
     await form.getByLabel(/^Municipio/).selectOption({ label: 'Junín' });
-    await form.getByLabel(/^Título/).fill('Petición sin JavaScript (prueba)');
+    await form.getByLabel(/^Título/).fill('Sugerencia sin JavaScript (prueba)');
     await form.getByLabel(/^Descripción/).fill('Un teléfono sencillo sin JavaScript también puede enviar (prueba).');
     await form.getByLabel(/Enviar como anónimo/).check();
     await form.getByLabel(/Leí el aviso de privacidad/).check();
@@ -496,7 +477,7 @@ test.describe('sin JavaScript', () => {
     const secret = text.match(/[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}/)![0];
     await lookup(page, reference, secret);
     await expect(page.locator('#caso-titulo')).toHaveText(reference);
-    await expect(page.getByText('Petición sin JavaScript (prueba)')).toBeVisible();
+    await expect(page.getByText('Sugerencia sin JavaScript (prueba)')).toBeVisible();
   });
 });
 

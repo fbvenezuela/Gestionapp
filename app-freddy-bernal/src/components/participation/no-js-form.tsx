@@ -2,7 +2,8 @@
 
 import { useActionState } from 'react';
 import { sendRequestWithoutJs } from '@/lib/actions/participation';
-import { REQUEST_TYPES, CONTACT_CHANNEL_OPTION, type RequestType } from '@/lib/participation/input';
+import { CONTACT_CHANNEL_OPTION, type RequestType } from '@/lib/participation/input';
+import { OTHER_PROCEDURES } from '@/lib/participation/mailboxes';
 import type { PublicCategory, Territory } from '@/lib/web/public';
 import { cn } from '@/lib/cn';
 import { DenunciaNote, FieldBox, FieldError, buttonStyle, describedBy, inputStyle, webCard } from './kit';
@@ -97,7 +98,7 @@ export function NoJsForm({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-base font-semibold text-text">Tipo de solicitud</legend>
-        {REQUEST_TYPES.map((t) => (
+        {OTHER_PROCEDURES.map((o) => o.type).map((t) => (
           <label key={t} className="flex min-h-11 items-start gap-3 text-[15px] text-text">
             <input type="radio" name="type" value={t} defaultChecked={type === t} required className="mt-0.5 size-5 accent-accent" />
             <span>

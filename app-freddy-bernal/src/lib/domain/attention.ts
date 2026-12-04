@@ -344,12 +344,10 @@ export function alertRecipients(c: { type: RequestType; assigneeId: string | nul
 /** The notice's words: the code, never the citizen's words or data (a phone's lock screen shows it). A denuncia's notice
  * carries no code at all (decision 2 of 03/12/2026): the link opens it for the operator. */
 export function alertNotice(c: { reference: string; reason: AlertReason; staleDays: number; type: RequestType }) {
-  const denuncia = c.type === 'denuncia';
-  const what = denuncia ? 'Denuncia' : 'Solicitud';
-  const tail = denuncia ? '' : `: ${c.reference}`;
-  return c.reason === 'overdue'
-    ? { title: `${what} vencida${tail}`, body: 'Pasó su fecha comprometida y sigue abierta.' }
-    : { title: `${what} sin movimiento${tail}`, body: `Lleva ${c.staleDays} días o más sin cambios ni mensajes.` };
+  const body = c.reason === 'overdue' ? 'Pasó su fecha comprometida y sigue abierta.' : `Lleva ${c.staleDays} días o más sin cambios ni mensajes.`;
+  if (c.type === 'denuncia') return { title: c.reason === 'overdue' ? 'Denuncia vencida' : 'Denuncia sin movimiento', body };
+  const what = 'Solicitud';
+  return c.reason === 'overdue' ? { title: `${what} vencida: ${c.reference}`, body } : { title: `${what} sin movimiento: ${c.reference}`, body };
 }
 
 // --- Words of the timeline ---------------------------------------------------------------------------------------------------

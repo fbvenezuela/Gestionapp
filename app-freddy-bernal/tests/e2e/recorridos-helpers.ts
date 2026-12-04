@@ -66,7 +66,7 @@ export const next = (page: Page) => page.getByRole('button', { name: 'Siguiente'
 export async function lookup(page: Page, reference: string, secret: string) {
   await page.goto('/atencion/consultar');
   await page.getByLabel('Código', { exact: true }).fill(reference);
-  await page.getByLabel('Clave', { exact: true }).fill(secret);
+  await page.getByLabel('Frase clave', { exact: true }).fill(secret);
   await page.getByRole('button', { name: 'Consultar' }).click();
 }
 
@@ -87,16 +87,16 @@ export async function readReceipt(page: Page) {
 
 export type Kind = {
   tipo: string; label: string; type: RegExp; category: RegExp; categoryName: string; municipality?: string; heading: string;
+  /** The kind's name in the panel when the web says it otherwise (an «Observación» is an «Acotación» on the web). */
+  panelLabel?: string;
   /** The area its category goes to (config/clients/fb.json): the services' responsible sees only «servicios». */
   servicesArea: boolean;
 };
 export const KINDS: Kind[] = [
   { tipo: 'reporte', label: 'Reporte', type: /^Reporte/, category: /^Ambiente y aseo/, categoryName: 'Ambiente y aseo', municipality: 'Ayacucho', heading: 'Solicitud recibida', servicesArea: true },
-  { tipo: 'peticion', label: 'Petición', type: /^Petición/, category: /^Educación/, categoryName: 'Educación', municipality: 'Bolívar', heading: 'Solicitud recibida', servicesArea: false },
-  { tipo: 'acotacion', label: 'Observación', type: /^Observación/, category: /^Servicios comunitarios/, categoryName: 'Servicios comunitarios', municipality: 'Lobatera', heading: 'Solicitud recibida', servicesArea: true },
+  { tipo: 'acotacion', label: 'Acotación', panelLabel: 'Observación', type: /^Acotación/, category: /^Servicios comunitarios/, categoryName: 'Servicios comunitarios', municipality: 'Lobatera', heading: 'Solicitud recibida', servicesArea: true },
   { tipo: 'sugerencia', label: 'Sugerencia', type: /^Sugerencia/, category: /^Otros/, categoryName: 'Otros', heading: 'Solicitud recibida', servicesArea: false },
   { tipo: 'reconocimiento', label: 'Reconocimiento', type: /^Reconocimiento/, category: /^Salud/, categoryName: 'Salud', municipality: 'Junín', heading: 'Solicitud recibida', servicesArea: false },
-  { tipo: 'denuncia', label: 'Denuncia', type: /^Denuncia/, category: /^Seguridad/, categoryName: 'Seguridad', municipality: 'Cárdenas', heading: 'Solicitud recibida', servicesArea: false },
 ];
 
 /** Steps 1 to 3 of the form; then the contact step, ready to send. */
