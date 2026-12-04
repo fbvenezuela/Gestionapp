@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronRight, Clapperboard, HardHat, Landmark, Megaphone, MessageSquare, ShieldAlert, Sparkles } from 'lucide-react';
+import { Bell, ChevronRight, Clapperboard, HardHat, Landmark, Megaphone, MessageSquare, ShieldAlert, Sparkles } from 'lucide-react';
 import { requireRole, db } from '@/lib/auth/session';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
@@ -10,6 +10,7 @@ import { cn } from '@/lib/cn';
 import { today } from '@/lib/time';
 import { ApproveGreen } from '../aprobar/approve-green';
 import { overdueReports } from '@/lib/data/fichas';
+import { unreadCount } from '@/lib/data/comms';
 import { OverdueReports } from '@/components/fichas/overdue-reports';
 import { bossCounts, redesCounts } from '@/lib/data/home-counts';
 import { freshNoteEvents } from '@/lib/data/recording';
@@ -56,6 +57,8 @@ export default async function BossHome() {
     canApprove: await canApprove(sql),
     // «Lo vencido sale arriba en el inicio del jefe» (§4.2): community reports past their follow-up date.
     overdue: await overdueReports(sql, t0.toISODate()!, 5),
+    // «Lo que se está haciendo» (reportes de comunicación, 04/12/2026): what the alcaldías and institutions sent.
+    commsUnread: await unreadCount(sql),
     overdueTotal: (await sql.one<{ n: number }>(
       `select count(*)::int as n from public.community_reports where deleted_at is null and follow_up_due < $1::date and status not in ('finished', 'suspended')`,
       [t0.toISODate()],
@@ -74,6 +77,12 @@ export default async function BossHome() {
         <h1 className="text-3xl font-bold sm:text-4xl">Buen día</h1>
         <p className="mt-1 text-lg first-letter:uppercase text-text-2">{t0.toFormat("cccc d 'de' LLLL")}</p>
       </div>
+      <Link href="/reporte/en-vivo" className="flex items-center gap-3 rounded-[var(--radius-card)] border border-border bg-surface p-4 font-semibold hover:bg-surface-2">
+        <Bell className="h-6 w-6" aria-hidden />
+        <span className="flex-1">Lo que se está haciendo</span>
+        {counts.commsUnread > 0 && <span className="rounded-full bg-accent px-2.5 py-0.5 text-sm text-on-accent">{counts.commsUnread} sin leer</span>}
+        <ChevronRight className="h-5 w-5" aria-hidden />
+      </Link>
       <OverdueReports rows={counts.overdue} todayIso={t0.toISODate()!} total={counts.overdueTotal} />
       {counts.review.length || counts.tweets ? (
         <Card aria-labelledby="approve-title" role="region" className={cn('p-4', anyRed && 'border-2 border-danger bg-danger-soft')}>
