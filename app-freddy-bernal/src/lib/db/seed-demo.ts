@@ -10,6 +10,7 @@ import { seedRedes } from './seed-parts/redes';
 import { seedThumbs } from './seed-parts/thumbs';
 import { seedWebContent, seedWebPeople } from './seed-parts/web';
 import { WEB_DEMO_USERS } from './seed-parts/web-people';
+import { COMMS_DEMO_USERS, seedComms } from './seed-parts/comms';
 
 // INVENTED demonstration data. No real people, phones, addresses or cases.
 // Emails use the reserved `.test` domain, so nothing can ever be delivered to them.
@@ -29,7 +30,7 @@ const TEAM_DEMO_USERS = [
 ] as const;
 
 // «Entrar como…» lists them all: the team first.
-export const DEMO_USERS = [...TEAM_DEMO_USERS, ...WEB_DEMO_USERS] as const;
+export const DEMO_USERS = [...TEAM_DEMO_USERS, ...WEB_DEMO_USERS, ...COMMS_DEMO_USERS] as const;
 
 export type DemoUserKey = (typeof DEMO_USERS)[number]['key'];
 export { WEB_DEMO_USERS };
@@ -79,6 +80,8 @@ export async function seedDemo(
   await seedOfficeMeeting(ctx);
   await seedWebPeople(ctx);
   if (opts.webContent) await seedWebContent(ctx, { inventedWebItems: opts.inventedWebItems, publicAttended: opts.publicAttended });
+  // Reportes de comunicación (04/12/2026): last, so every earlier demo id stays as it was.
+  await seedComms(ctx);
 
   return ids;
 }

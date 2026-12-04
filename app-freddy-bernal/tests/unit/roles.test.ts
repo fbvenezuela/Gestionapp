@@ -26,6 +26,7 @@ import {
   isStaffRole,
   isTeamRole,
   isWebRole,
+  isCommsRole,
   roleGrantProblem,
   ADMIN_WEB_MIX_MESSAGE,
   navFor,
@@ -76,7 +77,7 @@ describe('los roles del código son los de la base', () => {
     // The web and the attention desk (D-93): given by the database since 20261106000110_web_publica.sql and, since the
     // attention desk's admin (W3), from Ajustes → Equipo; never team roles, never the assistant's.
     expect([...WEB_ROLES]).toEqual(['writer', 'web_publisher', 'attention_coordinator', 'reports_operator', 'complaints_operator', 'auditor']);
-    expect([...INVITABLE_ROLES].sort()).toEqual([...STAFF_ROLES, ...WEB_ROLES].sort());
+    expect([...INVITABLE_ROLES].sort()).toEqual([...STAFF_ROLES, ...WEB_ROLES, 'comms_municipal', 'comms_institution'].sort());
     for (const r of [...RETIRED_ROLES, ...FUTURE_ROLES]) {
       expect(isInvitableRole(r), r).toBe(false);
       expect(isTeamRole(r), r).toBe(false);
@@ -89,6 +90,8 @@ describe('los roles del código son los de la base', () => {
     expect(isTeamRole('admin')).toBe(false);
     expect(isInvitableRole('admin')).toBe(true);
     expect([...RETIRED_ROLES, ...FUTURE_ROLES, ...INVITABLE_ROLES].sort()).toEqual([...ROLES].sort());
+    expect(homeFor(['comms_municipal'])).toBe('/reporte');
+    expect(navFor(['comms_institution']).visible.map((n) => n.label)).toEqual(['Reporte']);
   });
 
   it('Administración no comparte cuenta con quien publica la web ni con los roles que leen solicitudes (el editor sí)', () => {
@@ -115,7 +118,7 @@ describe('menús', () => {
       expect(retired(n.roles), n.href).toEqual([]);
       expect(retired(n.mobile ?? []), n.href).toEqual([]);
       // The team and Administración; the web's and the attention desk's roles only in their own two items (D-91).
-      for (const r of n.roles) expect(isStaffRole(r) || (isWebRole(r) && n.href.startsWith('/admin/')), `${n.href} ${r}`).toBe(true);
+      for (const r of n.roles) expect(isStaffRole(r) || (isWebRole(r) && n.href.startsWith('/admin/')) || (isCommsRole(r) && n.href === '/reporte'), `${n.href} ${r}`).toBe(true);
       for (const r of FUTURE_ROLES) expect(n.roles, n.href).not.toContain(r);
     }
     for (const c of CREATE_ITEMS) for (const r of c.roles) expect(isStaffRole(r), `${c.href} ${r}`).toBe(true);
@@ -168,15 +171,15 @@ describe('menús', () => {
 
   it('el menú del jefe: Inicio, Agenda, Por aprobar, Redes, Oficina, Obras, Municipios, Digital, Web y Atención (§3, D-93)', () => {
     const { visible } = navFor(['boss']);
-    expect(visible.map((n) => n.label)).toEqual(['Inicio', 'Agenda', 'Por aprobar', 'Redes', 'Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención']);
-    expect(visible.map((n) => n.href)).toEqual(['/jefe', '/agenda', '/aprobar', '/redes', '/oficina', '/obras', '/municipios', '/jefe/digital', '/admin/web', '/admin/atencion']);
+    expect(visible.map((n) => n.label)).toEqual(['Inicio', 'Agenda', 'Por aprobar', 'Redes', 'Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención', 'Reporte']);
+    expect(visible.map((n) => n.href)).toEqual(['/jefe', '/agenda', '/aprobar', '/redes', '/oficina', '/obras', '/municipios', '/jefe/digital', '/admin/web', '/admin/atencion', '/reporte']);
     expect(visible.map((n) => n.label)).not.toContain('Hoy');
   });
 
   it('en el teléfono del jefe caben Inicio, Agenda, Por aprobar y Redes, más «Más» con Oficina, Obras, Municipios, Digital, Web y Atención', () => {
     const { visible, mobile, more } = navFor(['boss']);
     expect(mobile.map((n) => n.label)).toEqual(['Inicio', 'Agenda', 'Por aprobar', 'Redes']);
-    expect(more.map((n) => n.label)).toEqual(['Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención']);
+    expect(more.map((n) => n.label)).toEqual(['Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención', 'Reporte']);
     // Five cells at most on a 360 px phone: four items and «Más».
     expect(mobile.length + (more.length ? 1 : 0)).toBe(5);
     expect([...mobile, ...more]).toEqual(visible);
@@ -217,15 +220,15 @@ describe('menús', () => {
     expect(NAV.some((n) => n.label === 'Piezas')).toBe(false);
     // Redes: Hoy, Agenda, Redes, Tweets, Publicar, Resultados, Biblioteca; on the phone Hoy, Agenda, Redes, Tweets and «Más».
     const social = navFor(['social']);
-    expect(social.visible.map((n) => n.label)).toEqual(['Hoy', 'Agenda', 'Redes', 'Oficina', 'Tweets', 'Publicar', 'Resultados', 'Biblioteca']);
+    expect(social.visible.map((n) => n.label)).toEqual(['Hoy', 'Agenda', 'Redes', 'Oficina', 'Tweets', 'Publicar', 'Resultados', 'Biblioteca', 'Reporte']);
     expect(social.mobile.map((n) => n.label)).toEqual(['Hoy', 'Agenda', 'Redes', 'Tweets']);
-    expect(social.more.map((n) => n.label)).toEqual(['Oficina', 'Publicar', 'Resultados', 'Biblioteca']);
+    expect(social.more.map((n) => n.label)).toEqual(['Oficina', 'Publicar', 'Resultados', 'Biblioteca', 'Reporte']);
     // Administración: the same with Redes where Piezas was, on the phone too.
     const admin = navFor(['admin']);
     expect(admin.visible.map((n) => n.label)).toEqual(['Hoy', 'Agenda', 'Por aprobar', 'Redes', 'Oficina', 'Obras', 'Municipios', 'Tweets', 'Publicar', 'Resultados', 'Biblioteca', 'Web', 'Atención', 'Ajustes']);
     expect(admin.mobile.map((n) => n.label)).toEqual(['Hoy', 'Agenda', 'Redes', 'Ajustes']);
     // The boss's menu: the same Redes (Oficina, then Web and Atención were added, D-93).
-    expect(navFor(['boss']).visible.map((n) => n.label)).toEqual(['Inicio', 'Agenda', 'Por aprobar', 'Redes', 'Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención']);
+    expect(navFor(['boss']).visible.map((n) => n.label)).toEqual(['Inicio', 'Agenda', 'Por aprobar', 'Redes', 'Oficina', 'Obras', 'Municipios', 'Digital', 'Web', 'Atención', 'Reporte']);
     // Whoever has Tweets in the menu sees Tweets marked there, never the hub too; a section of Redes marks Redes.
     const both = navFor(['boss', 'social']).visible;
     expect(both.filter((n) => isNavActive('/tweets', n, both)).map((n) => n.label)).toEqual(['Tweets']);
