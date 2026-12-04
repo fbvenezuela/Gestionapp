@@ -235,6 +235,8 @@ test.describe('la web pública en una computadora', () => {
     for (const width of [1200, 1280, 1366, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
+      // After hydration (React would drop a node added before it).
+      await page.waitForLoadState('networkidle');
       // A ninth section (the site's settings allow up to twelve): a copy of the last one with a long name.
       await page.evaluate(() => {
         const list = document.querySelector('nav[aria-label="Principal"] ul')!;
