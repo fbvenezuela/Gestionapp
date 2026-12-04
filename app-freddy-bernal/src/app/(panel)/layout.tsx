@@ -23,7 +23,7 @@ import { cn } from '@/lib/cn';
 import { PanelChrome } from '@/components/shell/panel-chrome';
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  const s = await requireSession();
+  const s = await requireSession({ commsOk: true });
   const roles = menuRoles(s);
   const { visible, mobile, more } = navFor(roles);
   const unread = await db(s, async (sql) => (await sql.one<{ n: number }>(`select count(*)::int as n from public.notifications where read_at is null`))!.n);

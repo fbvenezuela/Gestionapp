@@ -15,7 +15,7 @@ export default async function LoginPage() {
   const web = new Set<string>(WEB_DEMO_USERS.map((u) => u.email));
   return (
     <LoginForm
-      demoUsers={demo ? DEMO_USERS.map((u) => ({ email: u.email, label: u.label, name: u.name, web: web.has(u.email) })) : null}
+      demoUsers={demo ? DEMO_USERS.map((u) => ({ email: u.email, label: u.label, name: u.name, web: web.has(u.email), comms: u.roles.some((r) => r.startsWith('comms_')) })) : null}
       quick={demoShortcuts()}
       realWeb={demo && realContentShown()}
     />

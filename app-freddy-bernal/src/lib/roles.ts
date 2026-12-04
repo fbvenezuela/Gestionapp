@@ -19,6 +19,8 @@ export const ROLES = [
   'complaints_operator',
   'aid_operator',
   'auditor',
+  'comms_municipal',
+  'comms_institution',
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -41,7 +43,17 @@ export const ROLE_LABEL: Record<Role, string> = {
   complaints_operator: 'Operador de denuncias',
   aid_operator: 'Operador de ayudas',
   auditor: 'Consulta y auditoría',
+  // Reportes de comunicación (04/12/2026): each bound to ONE municipality or ONE institution (public.comms_members).
+  comms_municipal: 'Director de Comunicación · Alcaldía',
+  comms_institution: 'Director de Comunicación · Institución',
 };
+
+// The directors of communication (04/12/2026): they see only «Reporte». Redes, the boss and Administración read all.
+export const COMMS_ROLES = ['comms_municipal', 'comms_institution'] as const satisfies readonly Role[];
+export const COMMS_READER_ROLES = ['social', 'boss', 'admin'] as const satisfies readonly Role[];
+export function isCommsRole(r: string | null | undefined): boolean {
+  return (COMMS_ROLES as readonly string[]).includes(r ?? '');
+}
 
 // The team (cambios del 27/10/2026): six roles, «más nada». The lists in «Ver como…», the guides and the assistant.
 export const TEAM_ROLES = ['boss', 'dispatch', 'politics', 'ivt', 'camera', 'social'] as const satisfies readonly Role[];
@@ -57,7 +69,7 @@ export const WEB_ROLES = ['writer', 'web_publisher', 'attention_coordinator', 'r
 // What admin can give in Ajustes → Equipo: the team, Administración and the web's and the attention desk's roles (a
 // responsible of an area with its areas). The database refuses anything else (user_roles_assignable,
 // guard_invitation_roles) and the mixes with Administración (guard_role_mix).
-export const INVITABLE_ROLES = [...STAFF_ROLES, ...WEB_ROLES] as const satisfies readonly Role[];
+export const INVITABLE_ROLES = [...STAFF_ROLES, ...WEB_ROLES, 'comms_municipal', 'comms_institution'] as const satisfies readonly Role[];
 // Its two halves: the website's content (/admin/web) and the citizen requests (/admin/atencion).
 export const WEB_CONTENT_ROLES = ['writer', 'web_publisher'] as const satisfies readonly Role[];
 export const ATTENTION_ROLES = ['attention_coordinator', 'reports_operator', 'complaints_operator', 'auditor'] as const satisfies readonly Role[];
@@ -161,6 +173,9 @@ export const NAV: NavItem[] = [
   { href: '/admin/web/ajustes', label: 'Web', icon: 'globe', roles: ['admin'], also: ['/admin/web'] },
   { href: '/admin/atencion', label: 'Atención', icon: 'inbox', roles: [...ATTENTION_ROLES, 'boss', 'admin'], mobile: [...ATTENTION_ROLES] },
   { href: '/ajustes', label: 'Ajustes', icon: 'settings', roles: ['admin'], mobile: ['admin'] },
+  // Reportes de comunicación (04/12/2026): the directors' only screen. Redes and the boss reach it from their home
+  // (the boss's bell «Lo que se está haciendo», Redes' card in Hoy), so their menus and 360's answers stay as they were.
+  { href: '/reporte', label: 'Reporte', icon: 'inbox', roles: ['comms_municipal', 'comms_institution'], mobile: ['comms_municipal', 'comms_institution'] },
 ];
 
 // The «Crear» menu in the top bar. Each entry mirrors what the database lets that role insert. The agenda is the
@@ -212,6 +227,7 @@ export function navFor(roles: Role[]) {
 // website. Someone of the team who also edits the web keeps the team's home.
 export function homeFor(roles: Role[]): string {
   if (roles.includes('boss') && !roles.includes('admin')) return '/jefe';
+  if (roles.length && roles.every((r) => isCommsRole(r))) return '/reporte';
   if (roles.length && roles.every((r) => r === 'ivt')) return '/obras';
   if (roles.length && roles.every((r) => r === 'politics')) return '/municipios';
   if (roles.length && roles.every((r) => isWebRole(r))) {

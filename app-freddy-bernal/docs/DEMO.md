@@ -121,6 +121,8 @@ entran con doble factor. Cómo se usa cada pantalla: `docs/MANUAL-ADMIN-WEB.md` 
 | Responsable de área · Vialidad y transporte | `atencion.vialidad@demo.test` | Lo mismo, de vialidad y transporte (`DEMR01` es suyo). Un caso de otra área no existe para él |
 | Operador de denuncias | `atencion.denuncias@demo.test` | **Atención** → pestaña «Corrupción»: es el único que ve las denuncias. Sin punto en el mapa (su mapa está vacío) |
 | Consulta y auditoría | `consulta@demo.test` | **Atención**: todo menos las denuncias, sin contactos y sin poder cambiar nada; «Cifras», «Registro» y el CSV sin contactos |
+| Director de Comunicación · Alcaldía | `director.alcaldia@demo.test` | Solo **Reporte** (San Cristóbal): «Nuevo reporte» con fotos y «Mis reportes». El jefe lo ve en `/reporte/en-vivo`, Redes en `/reporte` |
+| Director de Comunicación · Institución | `director.institucion@demo.test` | Solo **Reporte** (Instituto de Deportes (ejemplo)); no ve los de las alcaldías |
 
 Con los roles de siempre: el **jefe** (`jefe@demo.test`) tiene «Web» (publica) y «Atención» (lee y ve las cifras);
 **Administración** (`admin@demo.test`) tiene «Web» (abre «Ajustes del sitio»), «Atención» (abre «Áreas y plazos»,

@@ -6,7 +6,7 @@ import { demoShortcuts, env } from '../env';
 import { withSystem, withUser, type Claims, type Sql } from '../db';
 import { DEMO_COOKIE, readSession } from './cookie';
 import { revokedSession } from './revoke';
-import { homeFor, isTeamRole, MFA_ALWAYS, type Role } from '../roles';
+import { homeFor, isCommsRole, isTeamRole, MFA_ALWAYS, type Role } from '../roles';
 import { noPermissionUrl } from '../../components/shell/no-permission';
 
 export type Session = {
@@ -105,18 +105,20 @@ export const getSession = cache(async (): Promise<Session | null> => {
 });
 
 // For pages: signed in, with a role, and with 2FA when the role requires it.
-export async function requireSession(): Promise<Session> {
+export async function requireSession(opts: { commsOk?: boolean } = {}): Promise<Session> {
   const s = await getSession();
   if (!s) redirect('/entrar');
   if (s.roles.length === 0) redirect('/sin-acceso');
   if (!s.mfaOk) redirect('/doble-factor');
+  // The directors of communication (04/12/2026) see only «Reporte»: any other screen sends them there.
+  if (!opts.commsOk && s.roles.every((r) => isCommsRole(r))) redirect('/reporte');
   return s;
 }
 
 // A screen that is not for the person's role sends them to their own home (the boss has no
 // Hoy) with a polite note: ?sin-permiso=1 (see components/shell/no-permission-banner.tsx).
 export async function requireRole(...allowed: Role[]): Promise<Session> {
-  const s = await requireSession();
+  const s = await requireSession({ commsOk: allowed.some((r) => isCommsRole(r)) });
   if (!s.roles.some((r) => allowed.includes(r))) redirect(noPermissionUrl(homeFor(s.roles)));
   return s;
 }

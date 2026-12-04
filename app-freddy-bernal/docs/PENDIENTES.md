@@ -414,3 +414,13 @@ la web. Falta:
    autoridades con aprobación de dos personas, y poner al día las guías en PDF y lo que 360 dice de la web con los
    nombres nuevos.
 
+
+## Reportes de comunicación (04/12/2026)
+- **Realtime:** en la demo «Lo que se está haciendo» pregunta cada 5 s (`router.refresh`). Con Supabase: agregar
+  `comms_reports` a la publicación de Realtime y suscribirse en `src/components/comms/live-refresh.tsx` (TODO ahí).
+- **Unidad del director:** la tabla `comms_members` (un municipio o una institución por persona) la llena hoy la
+  siembra; falta el campo en «Invitar a alguien» (Ajustes → Equipo) para asignarla al invitar.
+- **Instituciones:** tabla `institutions` (nombre, activa); las tres de la demo son «(ejemplo)». Falta su pantalla en
+  Ajustes y la lista real.
+- Migraciones `20261204000050_comms_roles_enum.sql` y `20261204000100_reportes_comunicacion.sql`, **no aplicadas en
+  `fb-dev`**.

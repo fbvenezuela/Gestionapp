@@ -17,7 +17,7 @@ export async function act<I, T>(
   opts: { revalidate?: string[] } = {},
 ): Promise<Result<T>> {
   // Session first: nobody who is not signed in gets their input parsed or checked.
-  const s = await requireSession();
+  const s = await requireSession({ commsOk: true });
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Revisa los datos.' };
   try {
@@ -42,7 +42,7 @@ export async function actOutside<I, T>(
   fn: (input: I, s: Session) => Promise<T>,
   opts: { revalidate?: string[] } = {},
 ): Promise<Result<T>> {
-  const s = await requireSession();
+  const s = await requireSession({ commsOk: true });
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Revisa los datos.' };
   try {

@@ -26,6 +26,7 @@ import {
   isStaffRole,
   isTeamRole,
   isWebRole,
+  isCommsRole,
   roleGrantProblem,
   ADMIN_WEB_MIX_MESSAGE,
   navFor,
@@ -76,7 +77,7 @@ describe('los roles del código son los de la base', () => {
     // The web and the attention desk (D-93): given by the database since 20261106000110_web_publica.sql and, since the
     // attention desk's admin (W3), from Ajustes → Equipo; never team roles, never the assistant's.
     expect([...WEB_ROLES]).toEqual(['writer', 'web_publisher', 'attention_coordinator', 'reports_operator', 'complaints_operator', 'auditor']);
-    expect([...INVITABLE_ROLES].sort()).toEqual([...STAFF_ROLES, ...WEB_ROLES].sort());
+    expect([...INVITABLE_ROLES].sort()).toEqual([...STAFF_ROLES, ...WEB_ROLES, 'comms_municipal', 'comms_institution'].sort());
     for (const r of [...RETIRED_ROLES, ...FUTURE_ROLES]) {
       expect(isInvitableRole(r), r).toBe(false);
       expect(isTeamRole(r), r).toBe(false);
@@ -89,6 +90,8 @@ describe('los roles del código son los de la base', () => {
     expect(isTeamRole('admin')).toBe(false);
     expect(isInvitableRole('admin')).toBe(true);
     expect([...RETIRED_ROLES, ...FUTURE_ROLES, ...INVITABLE_ROLES].sort()).toEqual([...ROLES].sort());
+    expect(homeFor(['comms_municipal'])).toBe('/reporte');
+    expect(navFor(['comms_institution']).visible.map((n) => n.label)).toEqual(['Reporte']);
   });
 
   it('Administración no comparte cuenta con quien publica la web ni con los roles que leen solicitudes (el editor sí)', () => {
@@ -115,7 +118,7 @@ describe('menús', () => {
       expect(retired(n.roles), n.href).toEqual([]);
       expect(retired(n.mobile ?? []), n.href).toEqual([]);
       // The team and Administración; the web's and the attention desk's roles only in their own two items (D-91).
-      for (const r of n.roles) expect(isStaffRole(r) || (isWebRole(r) && n.href.startsWith('/admin/')), `${n.href} ${r}`).toBe(true);
+      for (const r of n.roles) expect(isStaffRole(r) || (isWebRole(r) && n.href.startsWith('/admin/')) || (isCommsRole(r) && n.href === '/reporte'), `${n.href} ${r}`).toBe(true);
       for (const r of FUTURE_ROLES) expect(n.roles, n.href).not.toContain(r);
     }
     for (const c of CREATE_ITEMS) for (const r of c.roles) expect(isStaffRole(r), `${c.href} ${r}`).toBe(true);
