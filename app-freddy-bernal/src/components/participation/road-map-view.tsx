@@ -20,7 +20,7 @@ function markerHtml(c: RoadCell): string {
   const chips = PUBLIC_STATES.filter((s) => c[KEY[s]] > 0)
     .map((s) => `<span class="${chipClass(s)}"${PUBLIC_STATE[s].shape === 'hatched' ? ` style="${HATCH}"` : ''}>${PUBLIC_STATE[s].glyph} ${c[KEY[s]]}</span>`)
     .join('');
-  return `<span class="flex -translate-x-1/2 -translate-y-1/2 gap-0.5 border border-text bg-surface p-0.5">${chips}</span>`;
+  return `<span class="flex w-max -translate-x-1/2 -translate-y-1/2 gap-0.5 whitespace-nowrap border border-text bg-surface p-0.5">${chips}</span>`;
 }
 
 export default function RoadMapView({ cells }: { cells: RoadCell[] }) {
