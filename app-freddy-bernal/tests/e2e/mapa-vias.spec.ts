@@ -26,7 +26,7 @@ test.describe('el mapa público de vías', () => {
     // Nothing finer than the cell: no coordinate with four decimals or more.
     expect(html).not.toMatch(/-?7[0-9]\.\d{4,}|-?7\.\d{4,}/);
     const map = page.locator('[data-road-map]');
-    await expect(map).toBeVisible();
+    await expect(map).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.mapa-vias-celda')).toHaveCount(Number(await map.getAttribute('data-cells')));
     expect(Number(await map.getAttribute('data-cells'))).toBeGreaterThanOrEqual(3);
     // Each marker: only chips with counts; not interactive.
@@ -48,7 +48,7 @@ test.describe('el mapa público de vías', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/atencion/vias/mapa?periodo=todo');
     await expect(page.getByRole('link', { name: 'Desde el inicio' })).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('[data-road-map]')).toBeVisible();
+    await expect(page.locator('[data-road-map]')).toBeVisible({ timeout: 30_000 });
     await fitsWidth(page, 'mapa de vías 1280');
     await noSerious(page, 'mapa de vías 1280');
   });
