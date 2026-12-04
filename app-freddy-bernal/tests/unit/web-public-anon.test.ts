@@ -114,10 +114,12 @@ describe('lo publicado, como anon', () => {
     const munis = await anon((sql) => publicTerritories(sql));
     expect(munis).toHaveLength(29);
     expect(munis.every((m) => m.parishes.length === 0)).toBe(true);
-    expect(await anon((sql) => publicRequestCategories(sql))).toHaveLength(10);
+    // The ten of «otros» and the nineteen of the three mailboxes (20261203000100_buzones.sql).
+    expect(await anon((sql) => publicRequestCategories(sql))).toHaveLength(29);
     const att = await anon((sql) => publicAttended(sql, 50));
-    expect(att).toHaveLength(7);
-    expect(att.find((a) => a.type === 'denuncia')).toMatchObject({ summary: 'Denuncia atendida en el municipio Bolívar.', displayName: null, categoryId: null });
+    expect(att).toHaveLength(6);
+    // A denuncia is never published (decision 9 of 03/12/2026).
+    expect(att.find((a) => a.type === 'denuncia')).toBeUndefined();
     for (const a of att) expect(Object.keys(a)).not.toContain('requestId');
     // anon never reads a request, by any column.
     await expect(anon((sql) => sql.query(`select id from public.requests`))).rejects.toThrow(/permission denied/);
@@ -166,7 +168,7 @@ describe('la participación sin cuenta, como la llama la app', () => {
 
   it('agregar información, un archivo ya guardado, verlo y confirmar la resolución', async () => {
     const input = requestInput.parse({
-      type: 'peticion', categoryId: await cat('otros'), title: 'Petición de prueba (demo)', description: 'Pedimos algo para la comunidad de prueba (demo).',
+      type: 'peticion', categoryId: await cat('ayuda-otra'), title: 'Petición de prueba (demo)', description: 'Pedimos algo para la comunidad de prueba (demo).',
       municipalityId: await muni('Seboruco'), privacyAccepted: true, anonymous: true,
     });
     const secret = generateSecret();
@@ -205,7 +207,8 @@ describe('la participación sin cuenta, como la llama la app', () => {
     expect(sv.request.title).toBeUndefined();
     const stats = await anon((sql) => publicRequestStats(sql));
     expect(stats.received).toBeGreaterThanOrEqual(58);
-    expect(stats.byType.denuncia).toBeGreaterThanOrEqual(1);
+    // Denuncias leave the public figures (decision 9 of 03/12/2026).
+    expect(stats.byType.denuncia).toBeUndefined();
     expect(JSON.stringify(stats.byCategory)).not.toMatch(/denuncia/i);
   });
 

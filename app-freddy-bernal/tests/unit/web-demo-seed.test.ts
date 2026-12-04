@@ -75,9 +75,9 @@ describe('el contenido de la web de prueba', () => {
 });
 
 describe('las solicitudes de prueba', () => {
-  it('60, de los seis tipos, en todos los estados, con su historia y títulos marcados', async () => {
+  it('las 60 de los seis tipos y las 17 de los tres buzones, en todos los estados, con su historia y títulos marcados', async () => {
     const rows = await sys<{ type: string; state: string; title: string }>(`select type, state, title from public.requests`);
-    expect(rows).toHaveLength(60);
+    expect(rows).toHaveLength(77);
     expect(rows.length).toBe(DEMO_REQUESTS.length);
     expect(new Set(rows.map((r) => r.type))).toEqual(new Set(REQUEST_TYPES));
     expect(new Set(rows.map((r) => r.state)).size).toBe(9);
@@ -130,12 +130,12 @@ describe('las solicitudes de prueba', () => {
       expect(o.email).toMatch(/@demo\.test$/);
       if (o.phone) expect(o.phone).toMatch(/^\+58 000 000 \d{4}$/);
     }
-    // Lo atendido: only resolved cases; a denuncia with the fixed sentence, no name, no category.
+    // Lo atendido: only resolved cases; never a denuncia (decision 9 of 03/12/2026).
     const att = await sys<{ state: string; type: string; display_name: string | null; category_id: string | null; public_summary: string }>(
       `select r.state, a.type, a.display_name, a.category_id, a.public_summary from public.attended_publications a join public.requests r on r.id = a.request_id`,
     );
     expect(att.every((a) => a.state === 'resuelto' || a.state === 'cerrado')).toBe(true);
-    for (const a of att.filter((x) => x.type === 'denuncia')) expect(a).toMatchObject({ display_name: null, category_id: null, public_summary: expect.stringMatching(/^Denuncia atendida en el municipio /) });
+    expect(att.filter((x) => x.type === 'denuncia')).toEqual([]);
   });
 
   it('lo que lee la persona habla de usted: las preguntas frecuentes, las respuestas del personal y los dos avisos legales con su texto', async () => {

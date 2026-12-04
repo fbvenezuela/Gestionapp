@@ -67,11 +67,11 @@ describe('las etiquetas pendientes de la web nueva', () => {
     const entry = (label: string) => ({ label, why: 'Un motivo largo (prueba).', paquete: 'WP3', file: 'wp3.json' });
     const screens = screensText();
     const help = helpText();
-    // «Hacer un reporte»: today on the screens (the home's card, the form's words) and quoted by the guides and 360.
-    expect(screens).toContain('Hacer un reporte');
-    expect(help).toContain('«Hacer un reporte»');
-    expect(pendingLabelProblems([entry('Hacer un reporte')], screens, help)).toEqual([
-      '«Hacer un reporte» (wp3.json): sigue en las pantallas o en la configuración, así que no hace falta anotarla',
+    // «Consultar mi solicitud»: today on the screens (the attention desk's menu and its page) and quoted by the guides.
+    expect(screens).toContain('Consultar mi solicitud');
+    expect(help).toContain('«Consultar mi solicitud»');
+    expect(pendingLabelProblems([entry('Consultar mi solicitud')], screens, help)).toEqual([
+      '«Consultar mi solicitud» (wp3.json): sigue en las pantallas o en la configuración, así que no hace falta anotarla',
     ]);
     expect(pendingLabelProblems([entry('Una etiqueta que nadie tiene (prueba)')], screens, help)).toEqual([
       '«Una etiqueta que nadie tiene (prueba)» (wp3.json): ninguna guía ni 360 la cita, así que no hace falta anotarla',

@@ -115,7 +115,7 @@ export function CaseView({ view, maxFileBytes }: { view: CitizenView; maxFileByt
 
       {r.canAddInfo ? (
         <Panel id="agregar" className={cn('flex flex-col gap-4', asked && 'border-2 border-warn')}>
-          <h2 className="text-xl font-semibold text-text">{asked ? 'Responder' : CONSULT_ADD}</h2>
+          <h2 className="text-xl font-semibold text-text">{asked ? 'Responder la solicitud de información' : CONSULT_ADD}</h2>
           <AddInfoForm maxFileBytes={maxFileBytes} asked={asked} photosOnly={r.type === 'denuncia'} />
         </Panel>
       ) : null}

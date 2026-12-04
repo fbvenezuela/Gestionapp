@@ -60,8 +60,10 @@ describe('la primera franja de la portada', () => {
 describe('«Lo reportado y lo arreglado»', () => {
   const figures = (total: number, byState: HomeRoadFigures['byState']): HomeRoadFigures => ({ total, byState, from: '2025-12-03', to: '2026-12-03' });
 
-  it('hoy no hay cifras (home-road.ts devuelve null): solo «Ver el mapa de vías» y «Reportar una vía»', async () => {
-    expect(await homeRoadFigures()).toBeNull();
+  it('sin cifras: solo «Ver el mapa de vías» y «Reportar una vía»', async () => {
+    // The real figures come from the public road map (package B): the demo's invented vías reports, or null.
+    const real = await homeRoadFigures();
+    expect(real === null || (real.total > 0 && real.total === real.byState.recibido + real.byState.en_camino + real.byState.arreglado)).toBe(true);
     const out = html(h(HomeRoadView, { figures: null, demo: true }));
     expect(out).toMatch(/uppercase[^"]*">Reporte de vías<\/p>/);
     expect(out).toMatch(/<h2 id="lo-reportado"[^>]*>Lo reportado y lo arreglado<\/h2>/);

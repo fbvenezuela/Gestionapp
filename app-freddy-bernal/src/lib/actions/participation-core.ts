@@ -17,7 +17,7 @@ import { crockfordFromBytes, normalizeSecret } from '../participation/receipt-co
 import { turnstileEnabled, verifyTurnstile } from '../participation/turnstile';
 import { addCitizenAttachment, submitRequest, type RateKeys, type ReceiptGrant, type ReceiptKeys } from '../web/participation';
 import { dropPrivateFile, preparePrivateFile, putPrivateFile, scanStoredAttachment } from '../storage/participation-files';
-import { ATTACHMENT_LIMITS, sniffAttachment } from '../participation/files';
+import { ATTACHMENT_LIMITS, cleanAttachment, sniffAttachment, validateAttachment } from '../participation/files';
 import { reencodePhoto } from '../participation/photo-reencode';
 import { readFormCapped } from '../request-body';
 import { today } from '../time';
@@ -272,8 +272,12 @@ export const PHOTOS_ONLY_TEXT = 'Tómele fotos a las páginas y envíe las fotos
  * refused where only photos go.
  */
 export async function serverCleanFile(file: { name: string; bytes: Uint8Array }, photosOnly: boolean): Promise<{ ok: true; name: string; bytes: Uint8Array } | { ok: false; error: string }> {
-  const kind = sniffAttachment(file.bytes);
-  if (kind?.kind === 'image') {
+  // The name and the first bytes must agree, and a photo's header must be sane (its pixels), before anything decodes it.
+  const check = validateAttachment(file);
+  if (!check.ok) return photosOnly && /\.(pdf|docx?|xlsx?|pptx?|odt|ods|rtf|txt)$/i.test(file.name) ? { ok: false, error: PHOTOS_ONLY_TEXT } : check;
+  if (check.type.kind === 'image') {
+    const header = cleanAttachment(file.bytes, check.type);
+    if (!header.ok) return header;
     const r = await reencodePhoto(file.bytes);
     return r.ok ? { ok: true, name: 'foto.jpg', bytes: r.bytes } : r;
   }

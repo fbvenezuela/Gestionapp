@@ -78,27 +78,25 @@ describe('lo público del formulario', () => {
 });
 
 describe('lo atendido', () => {
-  it('lo publicado, del más nuevo al más viejo, con filtros; una denuncia sin categoría ni nombre', async () => {
+  it('lo publicado, del más nuevo al más viejo, con filtros; nunca una denuncia', async () => {
     const all = await data.loadAttended({ municipalityId: null, categoryId: null, page: 1, perPage: 12 });
-    expect(all.total).toBe(7);
+    expect(all.total).toBe(6);
     expect(all.items.map((i) => i.publishedAt.getTime())).toEqual([...all.items.map((i) => i.publishedAt.getTime())].sort((a, b) => b - a));
-    const denuncia = all.items.find((i) => i.type === 'denuncia')!;
-    expect(denuncia).toMatchObject({ categoryId: null, displayName: null });
-    expect(denuncia.summary).toMatch(/^Denuncia atendida en el municipio /);
+    expect(all.items.find((i) => i.type === 'denuncia')).toBeUndefined();
 
     const c = await data.loadFormCatalog();
     const bolivar = c.municipalities.find((m) => m.name === 'Bolívar')!;
     const agua = c.categories.find((x) => x.slug === 'agua')!;
     const inBolivar = await data.loadAttended({ municipalityId: bolivar.id, categoryId: null, page: 1, perPage: 12 });
     expect(inBolivar.items.every((i) => i.municipalityId === bolivar.id)).toBe(true);
-    expect(inBolivar.items.some((i) => i.type === 'denuncia')).toBe(true);
+    expect(inBolivar.items.length).toBeGreaterThan(0);
     const water = await data.loadAttended({ municipalityId: bolivar.id, categoryId: agua.id, page: 1, perPage: 12 });
     expect(water.items.length).toBeGreaterThan(0);
     expect(water.items.every((i) => i.type !== 'denuncia' && i.categoryId === agua.id)).toBe(true);
 
     const pages = await data.loadAttended({ municipalityId: null, categoryId: null, page: 2, perPage: 5 });
-    expect(pages).toMatchObject({ total: 7, page: 2, pages: 2 });
-    expect(pages.items).toHaveLength(2);
+    expect(pages).toMatchObject({ total: 6, page: 2, pages: 2 });
+    expect(pages.items).toHaveLength(1);
     expect(data.bySlug(c.municipalities, 'bolivar')?.id).toBe(bolivar.id);
     expect(data.bySlug(c.municipalities, ['bolivar'])).toBeNull();
   });
