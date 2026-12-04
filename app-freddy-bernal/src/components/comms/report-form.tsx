@@ -56,11 +56,15 @@ export function CommsReportForm({ kind, today }: { kind: 'alcaldia' | 'instituci
   const gallery = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const d = readDraft();
-    if (d) {
-      setV(d);
-      setHasDraft(true);
-    }
+    // After the first paint (the server cannot read this phone's storage).
+    const t = setTimeout(() => {
+      const d = readDraft();
+      if (d) {
+        setV(d);
+        setHasDraft(true);
+      }
+    }, 0);
+    return () => clearTimeout(t);
   }, []);
 
   const set = (k: keyof Values) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
