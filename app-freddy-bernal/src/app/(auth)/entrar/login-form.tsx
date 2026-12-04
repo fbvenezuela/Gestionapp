@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
 
-type DemoUser = { email: string; label: string; name: string; web?: boolean };
+type DemoUser = { email: string; label: string; name: string; web?: boolean; comms?: boolean };
 
 export function LoginForm({ demoUsers, quick, realWeb = false }: { demoUsers: DemoUser[] | null; quick: boolean; realWeb?: boolean }) {
   const [reqState, reqAction, reqPending] = useActionState<ActionState, FormData>(requestCode, {});
@@ -94,6 +94,7 @@ export function LoginForm({ demoUsers, quick, realWeb = false }: { demoUsers: De
               {demoUsers.map((u, i) => (
                 <li key={u.email}>
                   {u.web && !demoUsers[i - 1]?.web ? <p className="mb-2 mt-3 text-sm font-semibold">La web y la atención ciudadana</p> : null}
+                  {u.comms && !demoUsers[i - 1]?.comms ? <p className="mb-2 mt-3 text-sm font-semibold">Comunicación de alcaldías e instituciones</p> : null}
                   <button
                     type="button"
                     disabled={quickPending}
