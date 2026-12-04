@@ -68,6 +68,8 @@ async function neutral(w: Watch, where: string) {
 async function openDoor(page: Page, name: string) {
   await page.goto('/atencion/buzones');
   await expect(page).toHaveTitle(/^Buzones · /);
+  // The doors are buttons of the page's own script: wait until it is the browser's.
+  await expect(page.locator('[data-mailboxes-ready]')).toHaveCount(1, { timeout: 30_000 });
   await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await expect(page).toHaveURL(/\/atencion\/buzones$/);

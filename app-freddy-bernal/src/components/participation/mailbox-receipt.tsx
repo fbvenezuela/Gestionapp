@@ -77,7 +77,7 @@ export function MailboxReceipt({
       <dl className="flex flex-col gap-5 border-y border-border py-6">
         <div className="flex flex-col gap-1">
           <dt className="text-[15px] text-text-2">{RECEIPT_CODE_LABEL}</dt>
-          <dd className="break-all font-mono text-2xl tracking-wider text-text sm:text-3xl" data-code>
+          <dd className="break-all font-mono text-xl tracking-wide text-text sm:text-3xl sm:tracking-wider" data-code>
             {code}
           </dd>
         </div>

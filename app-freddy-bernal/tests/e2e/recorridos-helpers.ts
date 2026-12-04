@@ -95,7 +95,7 @@ export type Kind = {
 export const KINDS: Kind[] = [
   { tipo: 'reporte', label: 'Reporte', type: /^Reporte/, category: /^Ambiente y aseo/, categoryName: 'Ambiente y aseo', municipality: 'Ayacucho', heading: 'Solicitud recibida', servicesArea: true },
   { tipo: 'acotacion', label: 'Acotación', panelLabel: 'Observación', type: /^Acotación/, category: /^Servicios comunitarios/, categoryName: 'Servicios comunitarios', municipality: 'Lobatera', heading: 'Solicitud recibida', servicesArea: true },
-  { tipo: 'sugerencia', label: 'Sugerencia', type: /^Sugerencia/, category: /^Otros/, categoryName: 'Otros', heading: 'Solicitud recibida', servicesArea: false },
+  { tipo: 'sugerencia', label: 'Sugerencia', type: /^Sugerencia/, category: /^Transporte/, categoryName: 'Transporte', heading: 'Solicitud recibida', servicesArea: false },
   { tipo: 'reconocimiento', label: 'Reconocimiento', type: /^Reconocimiento/, category: /^Salud/, categoryName: 'Salud', municipality: 'Junín', heading: 'Solicitud recibida', servicesArea: false },
 ];
 

@@ -10,7 +10,7 @@ const HATCH = 'repeating-linear-gradient(135deg, var(--c-warn) 0 3px, var(--c-wa
 export function chipClass(s: PublicState): string {
   const shape = PUBLIC_STATE[s].shape;
   return cn(
-    'inline-flex min-w-7 items-center justify-center gap-1 border-2 px-1.5 text-sm leading-6',
+    'inline-flex min-w-7 items-center justify-center gap-1 whitespace-nowrap border-2 px-1.5 text-sm leading-6',
     shape === 'hollow' && 'border-text bg-surface text-text',
     shape === 'hatched' && 'border-warn text-text',
     shape === 'solid' && 'border-accent bg-accent text-on-accent',
