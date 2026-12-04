@@ -116,10 +116,10 @@ entran con doble factor. Cómo se usa cada pantalla: `docs/MANUAL-ADMIN-WEB.md` 
 |---|---|---|
 | Editor de la web | `web.editora@demo.test` | **Web** → «Noticias y comunicados» → «Nueva noticia» → título → «Crear borrador»; escribe, «Guardar borrador», «Vista previa» y «Enviar a aprobación» (la lista «falta esto» dice qué falta). «Páginas» → «Inicio»: «Agregar un bloque», «Subir», «Bajar», «Ocultar». «Biblioteca» → «Subir una foto» (pide el texto alternativo). No tiene «Publicar», ni «Ajustes del sitio», ni ve solicitudes |
 | Aprobador de la web | `web.aprobador@demo.test` | **Web** → «Por aprobar»: «Ferias de alimentos del fin de semana (demo)» (primera publicación) y «Limpieza y canalización de quebradas (demo)» (un cambio a algo ya publicado: el público sigue viendo lo aprobado). Mira «Qué cambia si lo publicas» → «Publicar ahora», y búscala en `/actualidad`; o «Programar» (hora del Táchira), o «Devolver con comentario». En una obra publicada, «Versiones» → «Volver a esta versión». «Ajustes del sitio» (en la demo, las cuentas sin verificar salen en la web con una línea que dice que están en proceso de confirmación; con el contenido real, el nombre, las cuentas, los contactos y la franja no se cambian) y «Redirecciones» |
-| Coordinador de atención | `atencion.coordinacion@demo.test` | **Atención** → «Bandeja»: las 60 de prueba, denuncias también. Busca `DEMR01` → el caso con tres apoyos y un duplicado unido: «Ver contacto», «Escribir» → «Respuesta a la persona», «Pasar a» → «Cambiar el estado». «Tablero», «Mapa» («Ver el mapa»), «Cifras», «Respuestas guardadas» y, abajo de la bandeja, «Descargar CSV» |
+| Coordinador de atención | `atencion.coordinacion@demo.test` | **Atención** → «Bandeja», con una pestaña por buzón («Ayudas · Vías · Corrupción · Otros · Todas»): todo lo de prueba menos las denuncias, que no ve nunca (desde el 04/12). Busca `DEMR01` → el caso con tres apoyos y un duplicado unido: «Ver contacto», «Escribir» → «Respuesta a la persona», «Pasar a» → «Cambiar el estado». «Tablero», «Mapa» («Ver el mapa»), «Cifras», «Respuestas guardadas» y, abajo de la bandeja, «Descargar CSV» |
 | Responsable de área · Servicios públicos | `atencion.servicios@demo.test` | **Atención**: solo lo de su área (agua, luz, aseo…) o lo asignado a él, nunca denuncias. `DEMR02` (resuelto) y `DEMR03` (requiere información) son de su área: «Tomar el caso», una nota interna, «Subir evidencia» |
 | Responsable de área · Vialidad y transporte | `atencion.vialidad@demo.test` | Lo mismo, de vialidad y transporte (`DEMR01` es suyo). Un caso de otra área no existe para él |
-| Operador de denuncias | `atencion.denuncias@demo.test` | **Atención**: solo las denuncias, sin punto en el mapa (su mapa está vacío) |
+| Operador de denuncias | `atencion.denuncias@demo.test` | **Atención** → pestaña «Corrupción»: es el único que ve las denuncias. Sin punto en el mapa (su mapa está vacío) |
 | Consulta y auditoría | `consulta@demo.test` | **Atención**: todo menos las denuncias, sin contactos y sin poder cambiar nada; «Cifras», «Registro» y el CSV sin contactos |
 
 Con los roles de siempre: el **jefe** (`jefe@demo.test`) tiene «Web» (publica) y «Atención» (lee y ve las cifras);
@@ -138,6 +138,19 @@ nunca un caso) y en Ajustes → Equipo invita a los roles de la web y la atenci�
 | `AC-<año>-DEMR03` | `H4JX-5ZTB-9CNF-W2YE` | Reporte que requiere información: se le puede agregar |
 
 Una clave o un código equivocados dan siempre «No hay ninguna solicitud con esos datos.».
+
+**Los tres buzones (desde el 04/12/2026).** En la portada, arriba, «Buzón de ayudas», «Reporte de vías» y «Buzón de
+corrupción»; los tres se llenan en `/atencion/buzones` (una sola dirección). Cada uno termina con un código largo y la
+frase clave que la persona escribe (o «Sugerir una frase»). En `/atencion/consultar`, con código y frase:
+
+| Código | Frase clave | Qué es |
+|---|---|---|
+| `AC-DEMA-3PX9-K7QM-2HXP` | `caballo azul piedra sol` | Buzón de ayudas |
+| `AC-DEMV-7Q2K-4BNE-W8RT` | `mango verde luna rio` | Reporte de vías, en atención |
+| `AC-DEMD-9WRT-4BNE-K7QM` | `faro gaviota trigo canela` | Buzón de corrupción, requiere información (en el panel solo la ve `atencion.denuncias@demo.test`) |
+
+En la demo, lo que alguien escriba en el Buzón de corrupción **no se guarda**: queda un texto de prueba, para que nadie
+lea una denuncia real enviada por error. El mapa público de vías está en `/atencion/vias/mapa`.
 
 Lo sembrado (todo con «(demo)»): 12 noticias publicadas (una más programada para dentro de dos días, un borrador y una
 esperando aprobación), 14 obras en varios municipios y en los tres estados (una con un cambio esperando aprobación), 6

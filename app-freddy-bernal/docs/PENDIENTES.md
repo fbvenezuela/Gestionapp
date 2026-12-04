@@ -385,3 +385,32 @@ documentos que los citan). Queda esto:
 - Ajustes → Google Drive, con Drive encendido y la instalación a medias, sigue nombrando los datos que faltan tal como
   se llaman en la instalación, para que quien instaló la app sepa cuáles llenar (la pantalla le dice a Administración
   que le pase esa lista). Con Drive apagado o completo no sale nada de eso.
+
+## Nuevo (04/12/2026): los tres buzones de la web — lo que falta
+
+Hecho en modo demostración: los tres buzones al frente de la portada («Buzón de ayudas», «Reporte de vías», «Buzón de
+corrupción»), en una sola dirección (`/atencion/buzones`); código largo y frase clave; consulta desde cualquier teléfono
+o computadora; mapa público de vías por zonas (`/atencion/vias/mapa`); en el panel una pestaña por buzón, lo vencido
+marcado, el mapa de vías con municipio y estado, la «Foto del después» y «Autoridades competentes»; el estilo nuevo de
+la web. Falta:
+
+1. **Logo F BERNAL.** Esta sesión no ve la Mac de Juan. Subir los PNG (primario, blanco, negro, oliva, naranja y las
+   miniaturas) y las páginas del manual de colores, letras y logo: entran por `public/marca/` y `brand.identity` en
+   `config/clients/fb.json` (ver `public/marca/README.md`). Mientras tanto se ve el nombre en letras.
+2. **Turnstile real** (`TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` en Vercel, producción). Sin las dos, la web real
+   deja los tres buzones cerrados («Disponibles pronto»); la demo usa las claves de prueba.
+3. **Quién atiende cada buzón:** las personas de Ayudas, de Vías y el operador de denuncias, con su rol en Ajustes →
+   Equipo. Mientras no haya, los casos llegan «Sin responsable».
+4. **Autoridades competentes:** los nombres y teléfonos verificados, en «Ajustes del sitio» → «Autoridades
+   competentes». Hasta entonces la web dice que se publican cuando estén verificados.
+5. **El dominio** de la web y si el panel va a un subdominio aparte.
+6. **`fb-dev`:** aplicar `20261203000100_buzones.sql` (después de todas las migraciones de la web, que tampoco están ahí)
+   y correr `npm run db:seed-client`.
+7. **Antes de abrir al público (privacidad):** que el servidor no guarde registros (no encender «log drains» ni la
+   observabilidad extra de Vercel en este proyecto), una regla de límite en el Firewall de Vercel para
+   `/api/atencion` y `/atencion/consultar`, y la revisión legal de los datos de salud y de cuánto se guardan.
+8. **Para después:** PDF convertidos a fotos en el navegador (hoy el Buzón de corrupción solo acepta fotos), publicar en
+   la web las fotos del «después», el dibujo de los 29 municipios (falta una fuente oficial de sus límites), las
+   autoridades con aprobación de dos personas, y poner al día las guías en PDF y lo que 360 dice de la web con los
+   nombres nuevos.
+

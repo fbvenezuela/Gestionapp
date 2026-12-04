@@ -1704,3 +1704,24 @@ aplicada). Reemplaza D-49, D-50, D-51, D-57 y D-59; ajusta D-52, D-54, D-55, D-5
 - Migración nueva `20261119000100_office_meeting.sql` (columna `kickoff_done`, la guarda y `office_facts()` con la
   reunión). Es un archivo aparte porque no se sabe si `20261106000100_office.sql` ya está en `fb-dev`; lo que ya tenía
   guion queda con la reunión hecha. **Falta aplicar las dos en `fb-dev`**, en orden.
+
+## D-104. Los tres buzones de la web y su estilo nuevo (03/12 a 04/12/2026)
+- **Pedido (Hillary 18/11, Juan 03/12):** buzón de ayudas, reporte de vías con mapa y buzón de corrupción al frente de
+  la portada; la corrupción anónima de verdad y sin depender del teléfono; entrega el 04/12.
+- **Se decidió:**
+  1. Una sola dirección para los tres (`/atencion/buzones`): el buzón elegido vive en la página, nunca en la dirección,
+     el título ni el teléfono, para que los registros del servidor no digan cuál usó la persona.
+  2. Código de 80 bits (`AC-XXXX-XXXX-XXXX-XXXX`) y una frase clave que escribe la persona; la frase se guarda solo
+     como un resumen lento (scrypt). Los comprobantes viejos siguen sirviendo.
+  3. Solo el operador de denuncias lee una denuncia y lo suyo (la coordinación ya no); nada de corrupción en lo público
+     («Casos atendidos», cifras, mapa).
+  4. En la corrupción no se guarda la dirección de internet ni una marca del aparato: los límites van en memoria; las
+     fotos se limpian en el teléfono y otra vez en el servidor; solo fotos.
+  5. En la demo, lo escrito en el Buzón de corrupción no se guarda (queda un texto de prueba).
+  6. El mapa público de vías agrupa por zonas de unos 1 km con tres reportes o más, sin puntos exactos.
+  7. Los textos de la web siguen en «usted»: «Anote su código y su frase en un papel. No se los vamos a pedir por
+     teléfono ni por WhatsApp.»
+  8. Estilo: esquinas rectas, sin sombras, títulos en Literata y el texto en Montserrat, bandas oliva; el logo F BERNAL
+     entra cuando lleguen los archivos (`docs/PENDIENTES.md`).
+- **Cómo está:** `docs/DEMO.md` (los comprobantes de prueba) y `docs/PENDIENTES.md` (lo que falta).
+
