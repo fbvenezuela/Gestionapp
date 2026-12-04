@@ -20,7 +20,7 @@ type Upload = { busy: boolean; failed: { file: PickedFile; error: string }[]; me
  * message, while the consultation lasts. A case that was waiting for information goes back to review. Then the page
  * reads the request again (the timeline with the new message).
  */
-export function AddInfoForm({ maxFileBytes, asked }: { maxFileBytes: number; asked: boolean }) {
+export function AddInfoForm({ maxFileBytes, asked, photosOnly = false }: { maxFileBytes: number; asked: boolean; photosOnly?: boolean }) {
   const router = useRouter();
   const inBrowser = useInBrowser();
   const [files, setFiles] = useState<PickedFile[]>([]);
@@ -74,7 +74,17 @@ export function AddInfoForm({ maxFileBytes, asked }: { maxFileBytes: number; ask
           aria-describedby={describedBy('f-body', { hint: true, error: error?.fieldErrors?.body })}
         />
       </FieldBox>
-      {inBrowser ? <FilePicker id="f-info-files" files={files} onChange={pick} maxBytes={maxFileBytes} /> : null}
+      {inBrowser ? (
+        <FilePicker
+          id="f-info-files"
+          files={files}
+          onChange={pick}
+          maxBytes={maxFileBytes}
+          photosOnly={photosOnly}
+          label={photosOnly ? 'Fotos de las pruebas' : 'Fotos o documentos'}
+          hint={photosOnly ? 'Fotos JPG, PNG o WebP, hasta 3. Tómele fotos a las páginas de un documento.' : undefined}
+        />
+      ) : null}
       <div ref={statusRef} tabIndex={-1} aria-live="polite" className="outline-none">
         {error && !error.fieldErrors ? <FieldError id="f-body-status">{error.error}</FieldError> : null}
         {state?.status === 'ok' && !upload.busy && !upload.failed.length ? <p className="text-[15px] font-medium text-ok">Información enviada al personal de atención.</p> : null}
@@ -134,7 +144,7 @@ export function ConfirmForm() {
               ['no', 'No, todavía no'],
             ] as const
           ).map(([value, label], i) => (
-            <label key={value} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-4 has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
+            <label key={value} className="flex min-h-12 cursor-pointer items-center gap-3 border border-border bg-surface px-4 has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
               <input id={i === 0 ? 'f-resolved' : undefined} type="radio" name="resolved" value={value} checked={answer === value} onChange={() => setAnswer(value)} required className="size-5 accent-accent" />
               <span className="text-[15px] font-medium text-text">{label}</span>
             </label>

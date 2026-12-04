@@ -58,7 +58,7 @@ export function PageIntro({ eyebrow, title, lead, children, id }: { eyebrow?: Re
   return (
     <header className="flex max-w-3xl flex-col gap-4">
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-      <h1 id={id} tabIndex={id ? -1 : undefined} className="text-[2rem] font-bold leading-[1.1] tracking-tight text-text outline-none sm:text-5xl">
+      <h1 id={id} tabIndex={id ? -1 : undefined} className="text-[2rem] leading-[1.1] tracking-tight text-text outline-none sm:text-5xl">
         {title}
       </h1>
       {lead ? <p className="text-lg leading-relaxed text-text-2 sm:text-xl">{lead}</p> : null}
@@ -79,7 +79,7 @@ export function Notice({ tone = 'info', title, children, className, role }: { to
   const n = NOTICE[tone];
   const Icon = n.icon;
   return (
-    <div role={role} className={cn('flex gap-3 rounded-2xl border p-4 text-[15px] leading-relaxed text-text', n.box, className)}>
+    <div role={role} className={cn('flex gap-3 border p-4 text-[15px] leading-relaxed text-text', n.box, className)}>
       <Icon className={cn('mt-0.5 h-5 w-5 shrink-0', n.mark)} aria-hidden />
       <div className="min-w-0">
         {title ? <p className="font-semibold">{title}</p> : null}
@@ -93,11 +93,11 @@ export function Notice({ tone = 'info', title, children, className, role }: { to
  * The public site's card surface (design §1: a discreet border on white, over the ivory page), drawn only here. The
  * panel's cards are glass (src/components/ui/card.tsx); the website's are these, with no blur.
  */
-export const webCard = 'rounded-[var(--radius-card)] border border-border bg-surface';
+export const webCard = 'border border-border bg-surface';
 
 /** An elegant card: discreet border, soft shadow, generous padding. */
 export function Panel({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn(webCard, 'p-5 shadow-[var(--glass-shadow)] sm:p-8', className)} {...props} />;
+  return <div className={cn(webCard, 'p-5 sm:p-8', className)} {...props} />;
 }
 
 export const inputStyle =

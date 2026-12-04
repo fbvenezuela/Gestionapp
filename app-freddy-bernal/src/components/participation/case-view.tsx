@@ -5,6 +5,7 @@ import { downloadGate } from '@/lib/storage/scanner';
 import type { CitizenAttachment, CitizenView, TimelineItem } from '@/lib/web/participation';
 import { cn } from '@/lib/cn';
 import { Btn, DenunciaNote, EmergencyNote, Notice, Panel } from './kit';
+import { CONSULT_ADD, CONSULT_ASKS } from '@/lib/participation/mailbox-texts';
 import { AddInfoForm, ConfirmForm } from './case-actions';
 import { STATE_PLAIN, TYPE_COPY, dayDate, fileSize, longDate, longDateTime, reportsCount, timelineLine } from './words';
 
@@ -24,6 +25,7 @@ export function CaseView({ view, maxFileBytes }: { view: CitizenView; maxFileByt
   const byMessage = new Map<string, CitizenAttachment[]>();
   for (const a of view.attachments) if (a.messageId) byMessage.set(a.messageId, [...(byMessage.get(a.messageId) ?? []), a]);
   const asked = r.state === 'requiere_informacion';
+  const lastAsk = [...view.timeline].reverse().find((t) => t.kind === 'info_request' && t.body);
 
   return (
     <div className="flex flex-col gap-8">
@@ -31,7 +33,7 @@ export function CaseView({ view, maxFileBytes }: { view: CitizenView; maxFileByt
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-2">
             <p className="text-sm font-semibold uppercase tracking-[0.08em] text-accent-ink">{support ? 'Su apoyo a un reporte' : 'Su solicitud'}</p>
-            <h1 id="caso-titulo" tabIndex={-1} className="break-all font-mono text-3xl font-bold tracking-wider text-text outline-none sm:text-4xl">
+            <h1 id="caso-titulo" tabIndex={-1} className="break-all font-mono text-3xl font-semibold tracking-wider text-text outline-none sm:text-4xl">
               {r.reference}
             </h1>
           </div>
@@ -46,11 +48,11 @@ export function CaseView({ view, maxFileBytes }: { view: CitizenView; maxFileByt
         </p>
       </header>
 
-      <section aria-labelledby="estado-titulo" className={cn('rounded-[var(--radius-card)] p-6 sm:p-8', plain.tone === 'ask' ? 'bg-warn-soft' : plain.tone === 'done' ? 'bg-ok-soft' : 'bg-accent-soft')}>
+      <section aria-labelledby="estado-titulo" className={cn('p-6 sm:p-8', plain.tone === 'ask' ? 'bg-warn-soft' : plain.tone === 'done' ? 'bg-ok-soft' : 'bg-accent-soft')}>
         <h2 id="estado-titulo" className="text-sm font-semibold uppercase tracking-[0.08em] text-text-2">
           Estado
         </h2>
-        <p className="mt-2 text-3xl font-bold leading-tight text-text" data-testid="estado-solicitud">
+        <p className="mt-2 text-3xl font-semibold leading-tight text-text" data-testid="estado-solicitud">
           {plain.label}
         </p>
         <p className="mt-2 text-[17px] leading-relaxed text-text">{plain.text}</p>
@@ -66,7 +68,7 @@ export function CaseView({ view, maxFileBytes }: { view: CitizenView; maxFileByt
 
       {!support ? (
         <Panel className="flex flex-col gap-4">
-          <h2 className="text-xl font-bold text-text">Datos de su solicitud</h2>
+          <h2 className="text-xl font-semibold text-text">Datos de su solicitud</h2>
           <dl className="grid gap-4 text-[15px]">
             <Row label="Título">{r.title}</Row>
             <Row label="Descripción">
@@ -82,13 +84,13 @@ export function CaseView({ view, maxFileBytes }: { view: CitizenView; maxFileByt
         </Panel>
       ) : (
         <Panel className="flex flex-col gap-3">
-          <h2 className="text-xl font-bold text-text">Su apoyo</h2>
+          <h2 className="text-xl font-semibold text-text">Su apoyo</h2>
           <p className="text-[15px] leading-relaxed text-text">
             Usted apoyó un reporte de {r.category?.toLowerCase()}
             {r.municipality ? ` en ${r.municipality}` : ''}. Para proteger a quien lo envió, aquí solo se muestra el estado del reporte.
           </p>
           {r.note ? (
-            <p className="rounded-xl bg-surface-2 p-3 text-[15px] text-text">
+            <p className="bg-surface-2 p-3 text-[15px] text-text">
               <span className="font-semibold">Su comentario:</span> {r.note}
             </p>
           ) : null}
@@ -97,20 +99,29 @@ export function CaseView({ view, maxFileBytes }: { view: CitizenView; maxFileByt
 
       {r.canConfirm ? (
         <Panel className="flex flex-col gap-4 border-2 border-accent">
-          <h2 className="text-xl font-bold text-text">La solicitud fue marcada como resuelta</h2>
+          <h2 className="text-xl font-semibold text-text">La solicitud fue marcada como resuelta</h2>
           <ConfirmForm />
         </Panel>
       ) : null}
 
+      {asked && lastAsk ? (
+        <section aria-labelledby="pregunta-titulo" className="flex flex-col gap-2 border-l-4 border-warn bg-warn-soft p-5" data-asks>
+          <h2 id="pregunta-titulo" className="text-xl font-semibold text-text">
+            {CONSULT_ASKS}
+          </h2>
+          <p className="whitespace-pre-line text-[17px] leading-relaxed text-text">{lastAsk.body}</p>
+        </section>
+      ) : null}
+
       {r.canAddInfo ? (
         <Panel id="agregar" className={cn('flex flex-col gap-4', asked && 'border-2 border-warn')}>
-          <h2 className="text-xl font-bold text-text">{asked ? 'Responder la solicitud de información' : 'Agregar información'}</h2>
-          <AddInfoForm maxFileBytes={maxFileBytes} asked={asked} />
+          <h2 className="text-xl font-semibold text-text">{asked ? 'Responder' : CONSULT_ADD}</h2>
+          <AddInfoForm maxFileBytes={maxFileBytes} asked={asked} photosOnly={r.type === 'denuncia'} />
         </Panel>
       ) : null}
 
       <section aria-labelledby="historia-titulo" className="flex flex-col gap-4">
-        <h2 id="historia-titulo" className="text-xl font-bold text-text">
+        <h2 id="historia-titulo" className="text-xl font-semibold text-text">
           Historial de la solicitud
         </h2>
         {view.timeline.length ? (
@@ -132,7 +143,7 @@ export function CaseView({ view, maxFileBytes }: { view: CitizenView; maxFileByt
 
       {r.type === 'denuncia' ? <DenunciaNote /> : null}
       <Notice tone="info" title="Cierre de la consulta">
-        Por seguridad, la consulta se cierra a los 30 minutos o al tocar «Salir». Para volver, escriba de nuevo su código y su clave.
+        Por seguridad, la consulta se cierra a los 30 minutos o al tocar «Salir». Para volver, escriba de nuevo su código y su frase clave.
       </Notice>
       <EmergencyNote />
     </div>
@@ -164,7 +175,7 @@ function TimelineRow({ t }: { t: TimelineItem }) {
         </time>
       </p>
       {message ? (
-        <div className={cn('mt-2 rounded-2xl p-4 text-[15px] leading-relaxed', team ? 'bg-surface-2 text-text' : 'border border-border bg-surface text-text')}>
+        <div className={cn('mt-2 p-4 text-[15px] leading-relaxed', team ? 'bg-surface-2 text-text' : 'border border-border bg-surface text-text')}>
           {t.redacted ? (
             <p className="italic text-text-2">Este texto se retiró para proteger datos personales.</p>
           ) : (
@@ -189,7 +200,7 @@ function Files({ files }: { files: CitizenAttachment[] }) {
         const ready = downloadGate(f.scanStatus as Parameters<typeof downloadGate>[0]).ok;
         const label = `${f.kind === 'evidence' ? 'Evidencia de la atención' : pdf ? 'Documento' : 'Foto'} ${i + 1}`;
         return (
-          <li key={f.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+          <li key={f.id} className="flex flex-wrap items-center gap-3 border border-border bg-surface px-4 py-3">
             <Icon className="h-5 w-5 shrink-0 text-accent-ink" aria-hidden />
             <span className="min-w-0 grow basis-40 text-[15px]">
               <span className="block font-medium text-text">{label}</span>

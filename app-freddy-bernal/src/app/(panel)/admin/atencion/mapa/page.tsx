@@ -8,7 +8,8 @@ import { DeskNav } from '@/components/attention/desk-nav';
 import { MapLoader } from '@/components/attention/map/map-loader';
 import { StateChip } from '@/components/attention/labels';
 import { deskCatalogs, mapData } from '@/lib/data/attention';
-import { deskAccess, parseInboxFilters } from '@/lib/domain/attention';
+import { REQUEST_STATES, REQUEST_STATE_LABEL, deskAccess, parseInboxFilters } from '@/lib/domain/attention';
+import { StateLegend } from '@/components/participation/road-chips';
 
 export const metadata = { title: 'Mapa de atención' };
 
@@ -25,10 +26,10 @@ export default async function AttentionMapPage({ searchParams }: { searchParams:
   const { points, byMunicipality } = data.map;
   return (
     <div className="flex flex-col">
-      <PageHeader title="Mapa de atención" subtitle="Solo los puntos que la persona marcó con su permiso. Las denuncias nunca van al mapa." />
+      <PageHeader title="Mapa de atención" subtitle="Reporte de vías por defecto. Solo los puntos que la persona marcó con su permiso. Las denuncias nunca van al mapa." />
       <DeskNav access={access} current="mapa" />
       <Card className="mb-5 p-4">
-        <form method="get" action="/admin/atencion/mapa" className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end" aria-label="Filtrar el mapa">
+        <form method="get" action="/admin/atencion/mapa" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end" aria-label="Filtrar el mapa">
           <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
             Cuáles
             <Select name="todas" defaultValue={openOnly ? '' : '1'}>
@@ -37,20 +38,28 @@ export default async function AttentionMapPage({ searchParams }: { searchParams:
             </Select>
           </label>
           <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
-            Categoría
-            <Select name="categoria" defaultValue={f.categoryId ?? ''}>
-              <option value="">Todas</option>
-              {data.catalogs.categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+            Buzón
+            <Select name="buzon" defaultValue={f.mailbox && f.mailbox !== 'corrupcion' ? f.mailbox : 'vias'}>
+              <option value="vias">Vías</option>
+              <option value="ayudas">Ayudas</option>
+              <option value="otros">Otros</option>
+            </Select>
+          </label>
+          <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+            Municipio
+            <Select name="municipio" defaultValue={f.municipalityId ?? ''}>
+              <option value="">Todos</option>
+              {data.catalogs.municipalities.map((m) => (
+                <option key={m.id} value={m.id}>{m.name}</option>
               ))}
             </Select>
           </label>
           <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
-            Área
-            <Select name="area" defaultValue={f.area ?? ''}>
-              <option value="">Todas</option>
-              {data.catalogs.areas.map((a) => (
-                <option key={a.id} value={a.id}>{a.name}</option>
+            Estado
+            <Select name="estado" defaultValue={f.state ?? ''}>
+              <option value="">Todos</option>
+              {REQUEST_STATES.map((st) => (
+                <option key={st} value={st}>{REQUEST_STATE_LABEL[st]}</option>
               ))}
             </Select>
           </label>
@@ -60,6 +69,7 @@ export default async function AttentionMapPage({ searchParams }: { searchParams:
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card solid>
           <CardHeader title="Con ubicación" subtitle={points.length === 1 ? '1 caso' : `${points.length} casos`} />
+          <StateLegend className="px-4 pb-3" />
           <MapLoader points={points} />
           {points.length ? (
             <details className="border-t border-border px-4 py-2">

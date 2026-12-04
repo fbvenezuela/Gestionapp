@@ -13,6 +13,8 @@ import { Timeline } from '@/components/attention/case/timeline';
 import { AssignForm, Composer, ContactReveal, PriorityDueForm, ReclassifyForm, StateForm } from '@/components/attention/case/work-forms';
 import { AttendedForm, EvidenceUpload, FileActions, MergePanel, ModerationPanel } from '@/components/attention/case/more-forms';
 import { caseDetail, deskCatalogs, deskStaff, replyTemplates } from '@/lib/data/attention';
+import { AfterPhotoForm } from '@/components/attention/case/after-photo';
+import { COMPLAINT_STANDING_LINE } from '@/lib/participation/mailbox-texts';
 import { publishedByIds } from '@/lib/web/public';
 import { linkedItemPath } from '@/lib/actions/participation-types';
 import { maxAttachmentBytes } from '@/lib/actions/participation-core';
@@ -78,6 +80,19 @@ export default async function AttentionCasePage({ params }: { params: Promise<{ 
         }
       />
       <DeskNav access={access} current="bandeja" />
+      {r.type === 'denuncia' ? (
+        <p className="mb-5 border-l-4 border-danger bg-danger-soft px-4 py-3 text-[15px] font-semibold text-text" data-standing-line>
+          {COMPLAINT_STANDING_LINE}
+        </p>
+      ) : null}
+      {r.mailbox === 'vias' && r.type === 'reporte' && access.afterPhoto && canWork && !merged ? (
+        <Card className="mb-5">
+          <CardHeader title="Foto del después" subtitle="Con ella el caso cuenta como «Arreglado» en el mapa público de vías. La foto nunca se publica." />
+          <CardBody>
+            <AfterPhotoForm requestId={r.id} hasPhoto={r.hasAfterPhoto} />
+          </CardBody>
+        </Card>
+      ) : null}
       {merged ? (
         <Card className="mb-5 border-info/40 bg-info-soft">
           <CardBody className="text-[15px]">

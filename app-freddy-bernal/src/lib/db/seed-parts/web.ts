@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import type { DateTime } from 'luxon';
 import { sealContact } from '../../participation/contact-crypto';
 import { secretDigest } from '../../participation/keys';
+import { phraseDigest } from '../../participation/codes';
+import { demoAfterPhoto } from './after-photo';
 import { textPdf } from '../../participation/pdf';
 import { generateSecret, newReference } from '../../participation/receipt-code';
 import { localBucket } from '../../storage/buckets';
@@ -187,6 +189,15 @@ const RESOLVED: Record<string, string> = {
   seguridad: 'El caso se atendió con las instituciones que corresponden (demo).',
   otros: 'El personal de atención atendió la solicitud (demo).',
 };
+// The three mailboxes (03/12/2026): by the start of the category's slug.
+const RESOLVED_BY_PREFIX: Record<string, string> = {
+  ayuda: 'El despacho entregó la ayuda que se pidió (demo).',
+  via: 'La cuadrilla reparó la vía (demo).',
+  corrupcion: 'El caso se remitió a las instituciones que corresponden (demo).',
+};
+const resolvedText = (cat: string) => RESOLVED[cat] ?? RESOLVED_BY_PREFIX[cat.split('-')[0]] ?? RESOLVED.otros;
+
+const resolvedEv0 = (ev: Ev[]) => ev.some((e) => e.kind === 'state' && e.to === 'resuelto');
 
 async function seedRequests(ctx: SeedCtx, muni: (name: string) => string, projects: Map<string, string>, opts: { attended: boolean }): Promise<void> {
   const { sql, ids, today } = ctx;
@@ -208,6 +219,10 @@ async function seedRequests(ctx: SeedCtx, muni: (name: string) => string, projec
     return ref;
   };
   const secret = (r: DemoRequest | null, name: string) => r?.showcase?.secret ?? generateSecret(bytesOf(`secret:${name}`).subarray(0, 10));
+  // The receipts of the three mailboxes: their code and the slow hash of their frase clave (computed once here).
+  const longDigests = new Map<number, string>();
+  for (const [i, r] of DEMO_REQUESTS.entries()) if (r.showcaseLong) longDigests.set(i, await phraseDigest(r.showcaseLong.code, r.showcaseLong.phrase));
+  const afterPhotos: Record<string, unknown>[] = [];
 
   const rows: Record<string, unknown>[] = [];
   const events: Record<string, unknown>[] = [];
@@ -223,7 +238,7 @@ async function seedRequests(ctx: SeedCtx, muni: (name: string) => string, projec
 
   DEMO_REQUESTS.forEach((r, i) => {
     const id = reqIds[i];
-    const ref = r.showcase ? `AC-${year}-${r.showcase.suffix}` : reference(`request:${i}`);
+    const ref = r.showcase ? `AC-${year}-${r.showcase.suffix}` : r.showcaseLong ? r.showcaseLong.code : reference(`request:${i}`);
     const cat = cats.get(r.cat) ?? (() => { throw new Error(`demo web: categoría ${r.cat}`); })();
     const denuncia = r.type === 'denuncia';
     const coordinator = ids.attention;
@@ -267,7 +282,7 @@ async function seedRequests(ctx: SeedCtx, muni: (name: string) => string, projec
         msg.push({ kind: 'public_reply', author: assignee, h: 70.2, body: 'Su solicitud se pasó a la institución que la atiende. Le avisaremos cuando respondan (demo).' });
       }
       if (r.state === 'resuelto' || r.state === 'cerrado') {
-        resolution = r.attended && r.attended !== 'denuncia' ? r.attended : RESOLVED[r.cat];
+        resolution = r.attended && r.attended !== 'denuncia' ? r.attended : resolvedText(r.cat);
         if (r.evidence) {
           const att = stableId(`evidence:${i}`);
           const key = `${stableId(`evidence-file:${i}`)}.jpg`;
@@ -280,7 +295,7 @@ async function seedRequests(ctx: SeedCtx, muni: (name: string) => string, projec
       }
       if (r.state === 'cerrado') {
         if (r.confirmed) ev.push({ kind: 'citizen_confirmed', actor: null, by: 'citizen', h: 110 });
-        go('cerrado', 130, coordinator, r.confirmed ? 'La persona confirmó que se resolvió (demo).' : 'Pasaron diez días sin respuesta de la persona (demo).');
+        go('cerrado', 130, denuncia ? reviewer : coordinator, r.confirmed ? 'La persona confirmó que se resolvió (demo).' : 'Pasaron diez días sin respuesta de la persona (demo).');
       }
     } else if (r.state === 'no_procede') {
       if (r.spam) {
@@ -298,6 +313,12 @@ async function seedRequests(ctx: SeedCtx, muni: (name: string) => string, projec
       const sid = stableId(`support:${i}:${k}`);
       supports.push({ id: sid, request_id: id, reference: reference(`support:${i}:${k}`), submission_key: stableId(`support-key:${i}:${k}`), secret_digest: secretDigest(secret(null, `support:${i}:${k}`)), note: 'A mí también me afecta (demo).', automatic: false, h: 10 + k * 12 });
       ev.push({ kind: 'support', detail: { support: sid, automatic: false }, actor: null, by: 'citizen', h: 10 + k * 12 });
+    }
+    if (r.after && resolvedEv0(ev)) {
+      // «Foto del después»: an invented picture, added by whoever attended it, with the check of faces and plates.
+      const key = `${stableId(`after-file:${i}`)}.jpg`;
+      files.push({ key, bytes: new Uint8Array() });
+      afterPhotos.push({ id: stableId(`after:${i}`), request_id: id, storage_key: key, fileIndex: files.length - 1, uploaded_by: assignee, i });
     }
     if (r.photo) {
       const key = `${stableId(`photo-file:${i}`)}.jpg`;
@@ -322,7 +343,7 @@ async function seedRequests(ctx: SeedCtx, muni: (name: string) => string, projec
       id, reference: ref, type: r.type, category_id: cat.id, municipality_id: r.muni ? muni(r.muni) : null, sector: r.sector,
       location_reference: denuncia ? '' : (r.place ?? ''), title: r.title, description: r.text, lat: r.point?.[0] ?? null, lng: r.point?.[1] ?? null,
       location_consent: !!r.point, anonymous: !!r.anonymous, publish_name_consent: !!r.nameConsent && !r.anonymous,
-      linked_item_id: r.linked ? (projects.get(r.linked) ?? null) : null, submission_key: stableId(`request-key:${i}`), secret_digest: secretDigest(secret(r, `request:${i}`)),
+      linked_item_id: r.linked ? (projects.get(r.linked) ?? null) : null, submission_key: stableId(`request-key:${i}`), secret_digest: longDigests.get(i) ?? secretDigest(secret(r, `request:${i}`)),
       state: r.state, priority: prio, area_id: areaId, assignee_id: reached(r.state) && !merged ? assignee : null,
       due_at: days <= 365 ? new Date(created + days * 86_400_000).toISOString() : null,
       first_response_at: r.state === 'recibido' ? null : when(3),
@@ -363,6 +384,11 @@ async function seedRequests(ctx: SeedCtx, muni: (name: string) => string, projec
     events.push({ id: stableId(`event:${i}:merged-into`), request_id: main.id, kind: 'merged', from_state: null, to_state: null, detail: { from: dup.id, fromReference: dup.reference }, reason: mergedEv.reason, actor_id: mergedEv.actor_id, actor_kind: 'staff', created_at: mergedEv.created_at });
   });
 
+  for (const a of afterPhotos) {
+    const pic = await demoAfterPhoto(a.i as number);
+    files[a.fileIndex as number].bytes = pic.bytes;
+    Object.assign(a, { bytes: pic.bytes.length, width: pic.width, height: pic.height });
+  }
   const storage = localBucket('participacion-privado');
   for (const f of files) await storage.put(f.key, f.bytes, 'image/jpeg');
   const insert = (table: string, cols: string, types: string, data: Record<string, unknown>[]) =>
@@ -385,6 +411,12 @@ async function seedRequests(ctx: SeedCtx, muni: (name: string) => string, projec
   await insert('request_attachments', 'id, request_id, kind, storage_key, mime, bytes, scan_status, shared, uploaded_by, created_at',
     "id uuid, request_id uuid, kind text, storage_key text, mime text, bytes bigint, scan_status text, shared boolean, uploaded_by uuid, created_at timestamptz",
     attachments.map((a) => ({ ...a, scan_status: 'sin_analizar' })));
+  await insert('request_after_photos', 'id, request_id, storage_key, bytes, width, height, reviewed, uploaded_by, created_at',
+    'id uuid, request_id uuid, storage_key text, bytes bigint, width int, height int, reviewed boolean, uploaded_by uuid, created_at timestamptz',
+    afterPhotos.map((a) => ({
+      id: a.id, request_id: a.request_id, storage_key: a.storage_key, bytes: a.bytes, width: a.width, height: a.height, reviewed: true,
+      uploaded_by: a.uploaded_by, created_at: (rows.find((x) => x.id === a.request_id)?.updated_at as string) ?? new Date().toISOString(),
+    })));
   await insert('attended_publications', 'id, request_id, type, category_id, municipality_id, public_summary, display_name, resolved_on, status, published_at, published_by, created_at, updated_at',
     'id uuid, request_id uuid, type text, category_id uuid, municipality_id uuid, public_summary text, display_name text, resolved_on date, status text, published_at timestamptz, published_by uuid, created_at timestamptz, updated_at timestamptz',
     attended.map((a) => ({ ...a, status: 'published' })));

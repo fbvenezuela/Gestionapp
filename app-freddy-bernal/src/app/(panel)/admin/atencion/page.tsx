@@ -7,6 +7,7 @@ import { DeskNav } from '@/components/attention/desk-nav';
 import { InboxFilters } from '@/components/attention/inbox-filters';
 import { Pagination, RequestList, StateCounts } from '@/components/attention/request-list';
 import { Board } from '@/components/attention/board';
+import { MailboxTabs } from '@/components/attention/mailbox-tabs';
 import { assigneeOptions, boardRows, deskCatalogs, inboxPage, inboxSummary, stateCounts } from '@/lib/data/attention';
 import { deskAccess, hasFilters, inboxQuery, parseInboxFilters, typesFor } from '@/lib/domain/attention';
 
@@ -49,10 +50,13 @@ export default async function AttentionInboxPage({ searchParams }: { searchParam
         subtitle={
           readOnly
             ? 'Lo que llega de la web, para consultar: sin contactos ni cambios.'
-            : 'Lo que llega de la web: reportes, peticiones, observaciones, sugerencias, reconocimientos y denuncias.'
+            : access.corruption && !access.coordinator
+              ? 'Lo que llega del Buzón de corrupción: solo usted lo lee.'
+              : 'Lo que llega de la web: Buzón de ayudas, Reporte de vías y los otros trámites.'
         }
       />
       <DeskNav access={access} current={board ? 'tablero' : 'bandeja'} />
+      <MailboxTabs f={f} access={access} />
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Por revisar" value={c.arrived} tone={c.arrived ? 'accent' : undefined} />
         <Stat label="En atención" value={c.working} />

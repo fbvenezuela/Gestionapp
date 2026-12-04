@@ -6,6 +6,7 @@ import { linkedItemPath, parseSobre, type LinkedKind } from '@/lib/actions/parti
 import { lookupRequest, type CitizenView } from '@/lib/web/participation';
 import { publicRequestCategories, publicSettings, publicTerritories, publishedBySlug, publishedList, type PublicCategory, type PublishedItem, type Territory } from '@/lib/web/public';
 import { verifiedContacts, type VerifiedContact } from '@/components/participation/contacts';
+import { DOOR_MAILBOXES, MAILBOX_CATEGORIES, isRetiredCategory, mailboxOfCategory, type DoorMailbox } from '@/lib/participation/mailboxes';
 
 // What the participation pages read (design §4), always as anon (withAnon, D-96): the form's catalogues, the published
 // item a request is about, the attention desk's FAQs and verified contacts, «casos atendidos» and the person's own
@@ -13,9 +14,36 @@ import { verifiedContacts, type VerifiedContact } from '@/components/participati
 
 export type FormCatalog = { municipalities: Territory[]; categories: PublicCategory[] };
 
-/** The 29 municipalities (with their parishes when the official list is loaded) and the active categories. */
+/** The 29 municipalities (with their parishes when the official list is loaded) and the active categories of «Otros
+ * trámites» (the generic form): never a door's (they have their mailbox) nor a retired one (the old «Vialidad»). */
 export function loadFormCatalog(): Promise<FormCatalog> {
-  return withAnon(async (sql) => ({ municipalities: await publicTerritories(sql), categories: await publicRequestCategories(sql) }));
+  return withAnon(async (sql) => ({
+    municipalities: await publicTerritories(sql),
+    categories: (await publicRequestCategories(sql)).filter((c) => !mailboxOfCategory(c.slug) && !isRetiredCategory(c.slug)),
+  }));
+}
+
+/** A category of the three mailboxes, as the forms show it. */
+export type MailboxCategoryOption = { id: string; slug: string; name: string };
+export type MailboxCatalog = { municipalities: Territory[]; categories: Record<DoorMailbox, MailboxCategoryOption[]> };
+
+/** The 29 municipalities and the categories of each door's mailbox (request_categories.mailbox, read as anon), in the
+ * contract's order (src/lib/participation/mailboxes.ts). A category the team turned off is not offered. */
+export async function loadMailboxCatalog(): Promise<MailboxCatalog> {
+  return withAnon(async (sql) => {
+    const municipalities = await publicTerritories(sql);
+    const rows = await sql.query<{ id: string; slug: string; name: string; mailbox: string }>(
+      `select id, slug, name, mailbox from public.request_categories where mailbox in ('ayudas', 'vias', 'corrupcion') order by sort, name`,
+    );
+    const categories = Object.fromEntries(
+      DOOR_MAILBOXES.map((m) => {
+        const order = MAILBOX_CATEGORIES[m].map((c) => c.slug);
+        const list = rows.filter((r) => r.mailbox === m).sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
+        return [m, list.map((r) => ({ id: r.id, slug: r.slug, name: r.name }))];
+      }),
+    ) as Record<DoorMailbox, MailboxCategoryOption[]>;
+    return { municipalities, categories };
+  });
 }
 
 export type LinkedItem = { id: string; kind: LinkedKind; kindLabel: string; title: string; href: string };

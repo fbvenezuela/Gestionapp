@@ -19,9 +19,30 @@ export type HomeRoadFigures = {
   to: string;
 };
 
-/** The figures for the home, or null while there are none to show (today: always null). */
+/** The figures for the home, or null while there are none to show. They come from the public road map
+ * (citizen.road_map(), read as anon: only Reporte de vías, never a denuncia); loaded lazily so the pure helpers below stay
+ * importable from tests without the data layer. */
 export async function homeRoadFigures(): Promise<HomeRoadFigures | null> {
-  return null;
+  try {
+    const { loadRoadMap } = await import('./road-map');
+    const map = await loadRoadMap('12m');
+    const { recibido, enCamino, arreglado } = map.totals;
+    const total = recibido + enCamino + arreglado;
+    if (total === 0) return null;
+    const to = new Date().toISOString().slice(0, 10);
+    return { total, byState: { recibido, en_camino: enCamino, arreglado }, from: map.since ?? to, to };
+  } catch {
+    console.error('[web] mapa de vías: no se pudieron contar los reportes de la portada');
+    return null;
+  }
+}
+
+/** The same totals in the shape the hub /atencion reads (null below ROAD_NUMBERS_FROM in the real mode). */
+export async function homeRoadNumbers(): Promise<null | { total: number; recibido: number; enCamino: number; arreglado: number; since: string }> {
+  const f = await homeRoadFigures();
+  const { isDemo } = await import('../env');
+  if (!roadNumbersShown(f, isDemo())) return null;
+  return { total: f.total, recibido: f.byState.recibido, enCamino: f.byState.en_camino, arreglado: f.byState.arreglado, since: f.from };
 }
 
 /** In the real mode the numbers show only from this many reports; below that, only the two links. */

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import { PUBLIC_STATE, publicStateOf, type PublicState } from '@/lib/participation/mailboxes';
+import { chipClass } from '@/components/participation/road-chips';
 import 'leaflet/dist/leaflet.css';
 import { REQUEST_STATE_LABEL, type RequestState } from '@/lib/domain/attention';
 
@@ -30,12 +32,17 @@ function bubble(count: number): L.DivIcon {
   });
 }
 
-const PIN = L.divIcon({
-  className: 'atencion-punto',
-  html: '<span class="block h-6 w-6 -translate-x-1/2 -translate-y-full rotate-45 rounded-full rounded-br-none border-[3px] border-surface bg-action shadow-[var(--glass-shadow)]"></span>',
-  iconSize: [0, 0],
-  iconAnchor: [0, 0],
-});
+// Each case as the public state chip of the road map (03/12/2026, decision 11): hollow «•», hatched «→», solid «✓».
+const HATCH = 'background-image: repeating-linear-gradient(135deg, var(--c-warn) 0 3px, var(--c-warn-soft) 3px 6px)';
+const pin = (state: RequestState) => {
+  const s: PublicState = publicStateOf({ state, resolvedAt: state === 'cerrado' ? 'cerrado' : null }) ?? 'recibido';
+  return L.divIcon({
+    className: 'atencion-punto',
+    html: `<span class="${chipClass(s)} -translate-x-1/2 -translate-y-1/2"${PUBLIC_STATE[s].shape === 'hatched' ? ` style="${HATCH}"` : ''}>${PUBLIC_STATE[s].glyph}</span>`,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+  });
+};
 
 export default function AttentionMap({ points }: { points: Point[] }) {
   const box = useRef<HTMLDivElement>(null);
@@ -60,7 +67,7 @@ export default function AttentionMap({ points }: { points: Point[] }) {
       for (const group of cells.values()) {
         if (group.length === 1) {
           const p = group[0];
-          L.marker([p.lat, p.lng], { icon: PIN, title: p.reference, keyboard: true })
+          L.marker([p.lat, p.lng], { icon: pin(p.state), title: p.reference, keyboard: true })
             .bindPopup(
               `<p style="margin:0"><b>${esc(p.reference)}</b></p><p style="margin:2px 0">${esc(p.categoryName)} · ${esc(REQUEST_STATE_LABEL[p.state])}</p><a href="/admin/atencion/${esc(p.id)}">Abrir el caso</a>`,
             )
