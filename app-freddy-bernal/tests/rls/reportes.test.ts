@@ -21,14 +21,14 @@ const insertMuni = (who: DemoUserKey, municipality: string) =>
   );
 
 describe('reportes de comunicación', () => {
-  it('el director de alcaldía ve y carga solo lo de su municipio', async () => {
+  it('el director de alcaldía ve y carga los de todas las alcaldías, no los de las instituciones', async () => {
     const all = await total();
     const mine = await count('commsMunicipal');
     expect(mine).toBeGreaterThan(0);
     expect(mine).toBeLessThan(all);
-    expect(await count('commsMunicipal', `municipality is distinct from 'San Cristóbal'`)).toBe(0);
+    expect(await count('commsMunicipal', `kind <> 'alcaldia'`)).toBe(0);
     expect(await insertMuni('commsMunicipal', 'San Cristóbal')).toBeTruthy();
-    await expect(insertMuni('commsMunicipal', 'Cárdenas')).rejects.toThrow();
+    expect(await insertMuni('commsMunicipal', 'Cárdenas')).toBeTruthy();
     // His photo goes only to his own report.
     const r = await insertMuni('commsMunicipal', 'San Cristóbal');
     await t.as('commsMunicipal', (sql) =>

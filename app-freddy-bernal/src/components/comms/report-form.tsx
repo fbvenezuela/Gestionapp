@@ -23,6 +23,7 @@ type Values = {
   beneficiariesCount: string;
   deliveries: string;
   notes: string;
+  municipality?: string;
 };
 type Photo = { key: string; file: File; url: string; state: 'waiting' | 'sending' | 'sent' | 'failed' };
 
@@ -45,7 +46,7 @@ function writeDraft(v: Values | null) {
 
 export function CommsReportForm({ kind, today, unitValue, unitOptions }: { kind: 'alcaldia' | 'institucion'; today: string; unitValue: string; unitOptions: string[] }) {
   const router = useRouter();
-  const empty: Values = { activityName: '', activityType: 'entrega', activityDate: today, place: '', beneficiaries: '', beneficiariesCount: '', deliveries: '', notes: '' };
+  const empty: Values = { municipality: kind === 'alcaldia' ? unitValue : undefined, activityName: '', activityType: 'entrega', activityDate: today, place: '', beneficiaries: '', beneficiariesCount: '', deliveries: '', notes: '' };
   const [v, setV] = useState<Values>(empty);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [reportId, setReportId] = useState<string | null>(null);
@@ -137,9 +138,9 @@ export function CommsReportForm({ kind, today, unitValue, unitOptions }: { kind:
       {hasDraft && !busy && (
         <p className="rounded-[var(--radius-control)] border border-border bg-surface-2 p-3 text-sm">Tienes un reporte sin enviar en este teléfono.</p>
       )}
-      {/* The unit is the one the director is bound to (comms_members, RLS): shown big, the others listed but not chosen. */}
-      <Field label={kind === 'alcaldia' ? 'Alcaldía' : 'Institución'} htmlFor="unit" hint={kind === 'alcaldia' ? 'Tu alcaldía. Los 29 municipios del Táchira están en la lista.' : undefined}>
-        <Select id="unit" value={unitValue} disabled aria-readonly="true" onChange={() => undefined} className="font-semibold">
+      {/* The alcaldía director reports for any of the 29 (04/12/2026: one person covers them all); an institution's is fixed. */}
+      <Field label={kind === 'alcaldia' ? 'Alcaldía' : 'Institución'} htmlFor="unit" hint={kind === 'alcaldia' ? 'Elige la alcaldía de la actividad: están los 29 municipios del Táchira.' : undefined}>
+        <Select id="unit" value={kind === 'alcaldia' ? (v.municipality ?? unitValue) : unitValue} disabled={kind !== 'alcaldia'} onChange={set('municipality')} className="font-semibold">
           {(unitOptions.includes(unitValue) ? unitOptions : [unitValue, ...unitOptions]).map((u) => (
             <option key={u} value={u}>
               {kind === 'alcaldia' ? `Alcaldía de ${u}` : u}

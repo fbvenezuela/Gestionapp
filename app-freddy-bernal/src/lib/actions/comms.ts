@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { act, UserError } from './run';
 import { myUnit } from '@/lib/data/comms';
 import { ACTIVITY_TYPES } from '@/lib/domain/comms';
+import { getClientConfig } from '@/lib/client-config';
 
 // Reportes de comunicación (04/12/2026): the director sends his unit's report (the unit comes from the database,
 // never from the form); the photos go up afterwards, one by one, to /api/reporte/foto. The boss and Redes mark read.
@@ -19,6 +20,7 @@ const createSchema = z.object({
   beneficiariesCount: z.union([z.literal(''), z.coerce.number().int().min(0).max(1_000_000)]).optional(),
   deliveries: z.string().trim().max(2000).default(''),
   notes: z.string().trim().max(2000).default(''),
+  municipality: z.string().trim().max(100).optional(),
 });
 
 export async function createCommsReport(raw: unknown) {
@@ -28,6 +30,9 @@ export async function createCommsReport(raw: unknown) {
     async (sql, i) => {
       const unit = await myUnit(sql);
       if (!unit) throw new UserError('Tu cuenta no tiene una alcaldía o institución asignada. Pídeselo a administración.');
+      // The alcaldía director may report for any of the state's municipalities (04/12/2026); anything else is his own.
+      const municipalities: readonly string[] = getClientConfig().municipalities;
+      const municipality = unit.kind === 'alcaldia' ? (i.municipality && municipalities.includes(i.municipality) ? i.municipality : unit.municipality) : null;
       const count = i.beneficiariesCount === '' || i.beneficiariesCount == null ? null : i.beneficiariesCount;
       const r = await sql.one<{ id: string }>(
         `insert into public.comms_reports (kind, municipality, institution_id, activity_name, activity_type, activity_date, place,
@@ -35,7 +40,7 @@ export async function createCommsReport(raw: unknown) {
          values ($1, $2, $3, $4, $5, $6::date, $7, $8, $9, $10, $11) returning id`,
         [
           unit.kind,
-          unit.kind === 'alcaldia' ? unit.municipality : null,
+          municipality,
           unit.kind === 'institucion' ? unit.institutionId : null,
           i.activityName, i.activityType, i.activityDate, i.place, i.beneficiaries, count, i.deliveries, i.notes,
         ],
