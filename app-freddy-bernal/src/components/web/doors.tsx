@@ -3,7 +3,7 @@ import { EMERGENCY_NOTICE } from '@/lib/participation/notices';
 import { ATTENTION } from '@/lib/web/links';
 import { cn } from './cn';
 import { DoorLink } from './door-link';
-import { TriangleAlertIcon } from './icons';
+import { InboxIcon, MapPinIcon, ShieldAlertIcon, TriangleAlertIcon } from './icons';
 import { WebLink } from './ui';
 
 // The three doors (the brief: «los tres buzones al frente, arriba y grandes, en este orden»), from the one contract
@@ -19,7 +19,10 @@ const LINE: Record<DoorTone, string> = { deep: 'border-w-rule-on-deep', paper: '
 const HINT: Record<DoorTone, string> = { deep: 'text-w-on-deep-2', paper: 'text-w-ink-2' };
 const ARROW: Record<DoorTone, string> = { deep: 'text-w-accent-on-deep', paper: 'text-w-mark' };
 
-export function Doors({ tone = 'deep', panels = false, className }: { tone?: DoorTone; panels?: boolean; className?: string }) {
+const DOOR_ICON = { ayudas: InboxIcon, vias: MapPinIcon, corrupcion: ShieldAlertIcon } as const;
+
+export function Doors({ tone = 'deep', panels = false, cards = false, className }: { tone?: DoorTone; panels?: boolean; cards?: boolean; className?: string }) {
+  if (cards) return <DoorCards className={className} />;
   return (
     <ul aria-label="Buzones" className={cn('border-y', LINE[tone], panels ? 'lg:grid lg:grid-cols-3' : '', className)}>
       {DOOR_MAILBOXES.map((id, i) => (
@@ -94,5 +97,38 @@ export function DoorExtras({ tone = 'deep', className }: { tone?: DoorTone; clas
         {EMERGENCY_NOTICE}
       </p>
     </div>
+  );
+}
+
+/** The home's doors on a phone (04/12/2026, «una presentación más amigable»): three white cards on the photo, each with
+ * its icon, name, hint and arrow; from 1024 px the same three panels between hairlines as `Doors panels`. */
+function DoorCards({ className }: { className?: string }) {
+  return (
+    <ul aria-label="Buzones" className={cn('grid gap-3 lg:grid-cols-3 lg:gap-0 lg:border-y lg:border-w-rule-on-deep', className)}>
+      {DOOR_MAILBOXES.map((id, i) => {
+        const Icon = DOOR_ICON[id];
+        return (
+          <li key={id} className={cn(i ? 'lg:border-l lg:border-w-rule-on-deep' : '')}>
+            <DoorLink
+              door={id}
+              className={cn(
+                'group flex min-h-[84px] items-center gap-4 bg-w-surface px-4 py-4 text-w-ink',
+                'lg:h-full lg:min-h-52 lg:flex-col lg:items-start lg:justify-between lg:gap-6 lg:bg-transparent lg:px-8 lg:py-8 lg:text-w-on-deep',
+                i === 0 ? 'lg:pl-0' : '',
+              )}
+            >
+              <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center bg-w-deep text-w-on-deep lg:hidden">
+                <Icon className="h-6 w-6" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-w-h3 font-normal leading-tight decoration-1 underline-offset-4 group-hover:underline">{MAILBOX_NAME[id]}</span>
+                <span className="mt-1 block text-sm font-medium leading-snug text-w-ink-2 lg:mt-3 lg:text-base lg:text-w-on-deep-2">{MAILBOX_HINT[id]}</span>
+              </span>
+              <span aria-hidden className="w-arrow text-2xl text-w-accent-ink transition-transform group-hover:translate-x-1 lg:text-w-accent-on-deep" />
+            </DoorLink>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

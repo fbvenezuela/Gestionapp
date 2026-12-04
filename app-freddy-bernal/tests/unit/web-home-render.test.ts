@@ -38,7 +38,7 @@ describe('la primera franja de la portada', () => {
     expect(inOrder(positions(out, ['Buzón de corrupción', 'Consultar mi solicitud', 'Reportar otro problema', 'Dejar una acotación', 'Otros trámites', 'Enviar una sugerencia', 'Enviar un reconocimiento', EMERGENCY_NOTICE]))).toBe(true);
     expect(out).toMatch(/<details[^>]*><summary[^>]*>.*Otros trámites<\/summary>/);
     // 72 px rows on a phone; three panels from 1024 px.
-    expect(out).toContain('min-h-[72px]');
+    expect(out).toContain('min-h-[84px]');
     expect(out).toContain('lg:grid-cols-3');
     // Nothing of the first screen moves (no block to reveal).
     expect(out).not.toContain('data-w-block');

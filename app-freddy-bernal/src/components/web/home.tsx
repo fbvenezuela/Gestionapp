@@ -24,15 +24,16 @@ export function HomeFirstBand({ site, photo }: { site: Site; photo: FrozenMedia 
     <section aria-labelledby="portada-titulo" className="w-on-deep relative isolate overflow-hidden bg-w-deep text-w-on-deep">
       {/* eslint-disable-next-line @next/next/no-img-element -- a free photo served by Wikimedia (src/lib/web/scenery.ts) */}
       <img src={SCENERY.paramo.src} alt="" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-w-deepest via-w-deep/95 to-w-deep/75" />
-      <div className="w-wrap pb-10 pt-6 sm:pt-10 lg:grid lg:grid-cols-12 lg:gap-x-12 lg:pb-16 lg:pt-14">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-w-deepest/70 via-w-deep/90 to-w-deepest lg:bg-gradient-to-r lg:from-w-deepest lg:via-w-deep/95 lg:to-w-deep/75" />
+      <div className="w-wrap pb-10 pt-10 sm:pt-12 lg:grid lg:grid-cols-12 lg:gap-x-12 lg:pb-16 lg:pt-14">
         <div className="lg:col-span-8">
           <h1 id="portada-titulo" className="text-balance font-display text-w-hero font-normal">
             {site.name}
           </h1>
           <p className="mt-2 text-w-lead text-w-on-deep-2">{site.title}</p>
+          <p className="mt-6 text-xl font-semibold text-w-on-deep lg:hidden">¿En qué le podemos ayudar hoy?</p>
           {site.slogan ? <p className="mt-2 hidden max-w-2xl text-w-lead text-w-on-deep lg:block">{site.slogan}</p> : null}
-          <Doors tone="deep" panels className="mt-6 lg:mt-12" />
+          <Doors tone="deep" panels cards className="mt-4 lg:mt-12" />
           <DoorExtras tone="deep" className="mt-3" />
         </div>
         <div className="hidden lg:col-span-4 lg:block">
