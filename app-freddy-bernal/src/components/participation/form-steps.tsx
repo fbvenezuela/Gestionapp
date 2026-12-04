@@ -1,6 +1,7 @@
 'use client';
 
-import { PLACE_REQUIRED, REQUEST_TYPES, type RequestType } from '@/lib/participation/input';
+import { PLACE_REQUIRED, type RequestType } from '@/lib/participation/input';
+import { OTHER_PROCEDURES } from '@/lib/participation/mailboxes';
 import type { FieldErrors } from '@/lib/actions/participation-types';
 import type { PublicCategory, Territory } from '@/lib/web/public';
 import { cn } from '@/lib/cn';
@@ -22,7 +23,7 @@ export function StepWhat({ v, set, errors, categories }: StepProps & { categorie
       <fieldset className="flex flex-col gap-3" aria-describedby={errors.type ? 'f-type-error' : undefined}>
         <legend className="mb-1 text-base font-semibold text-text">Seleccione una opción</legend>
         <div className="grid gap-3 sm:grid-cols-2">
-          {REQUEST_TYPES.map((t, i) => (
+          {OTHER_PROCEDURES.map((o) => o.type).map((t, i) => (
             <label key={t} className={cn(optionCard, t === 'denuncia' && 'sm:col-span-2')}>
               <input
                 id={i === 0 ? 'f-type' : undefined}
