@@ -43,7 +43,7 @@ function writeDraft(v: Values | null) {
   }
 }
 
-export function CommsReportForm({ kind, today }: { kind: 'alcaldia' | 'institucion'; today: string }) {
+export function CommsReportForm({ kind, today, unitValue, unitOptions }: { kind: 'alcaldia' | 'institucion'; today: string; unitValue: string; unitOptions: string[] }) {
   const router = useRouter();
   const empty: Values = { activityName: '', activityType: 'entrega', activityDate: today, place: '', beneficiaries: '', beneficiariesCount: '', deliveries: '', notes: '' };
   const [v, setV] = useState<Values>(empty);
@@ -137,6 +137,16 @@ export function CommsReportForm({ kind, today }: { kind: 'alcaldia' | 'instituci
       {hasDraft && !busy && (
         <p className="rounded-[var(--radius-control)] border border-border bg-surface-2 p-3 text-sm">Tienes un reporte sin enviar en este teléfono.</p>
       )}
+      {/* The unit is the one the director is bound to (comms_members, RLS): shown big, the others listed but not chosen. */}
+      <Field label={kind === 'alcaldia' ? 'Alcaldía' : 'Institución'} htmlFor="unit" hint={kind === 'alcaldia' ? 'Tu alcaldía. Los 29 municipios del Táchira están en la lista.' : undefined}>
+        <Select id="unit" value={unitValue} disabled aria-readonly="true" onChange={() => undefined} className="font-semibold">
+          {(unitOptions.includes(unitValue) ? unitOptions : [unitValue, ...unitOptions]).map((u) => (
+            <option key={u} value={u}>
+              {kind === 'alcaldia' ? `Alcaldía de ${u}` : u}
+            </option>
+          ))}
+        </Select>
+      </Field>
       <Field label="Nombre de la actividad" htmlFor="activityName">
         <Input id="activityName" required minLength={3} maxLength={200} value={v.activityName} onChange={set('activityName')} placeholder="Ej.: Entrega de 20 bombonas" />
       </Field>
