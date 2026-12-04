@@ -25,17 +25,17 @@ function MenuPanel({ site }: { site: Site }) {
   return (
     <div className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-w-rule bg-w-paper">
       <div className="w-wrap flex flex-col gap-8 pb-10 pt-6">
-        <section aria-labelledby="menu-buzones">
-          <h2 id="menu-buzones" className={ROW_LABEL}>
+        <div>
+          <h2 className={ROW_LABEL}>
             {MAILBOXES_LABEL}
           </h2>
           <Doors tone="paper" className="mt-2" />
           <WebLink href={ATTENTION.lookup} className="mt-2 flex min-h-12 items-center justify-between border-b border-w-rule text-lg font-medium text-w-ink">
             Consultar mi solicitud
           </WebLink>
-        </section>
-        <section aria-labelledby="menu-otros">
-          <h2 id="menu-otros" className={ROW_LABEL}>
+        </div>
+        <div>
+          <h2 className={ROW_LABEL}>
             {OTHER_PROCEDURES_LABEL}
           </h2>
           <ul className="mt-2 flex flex-col">
@@ -47,7 +47,7 @@ function MenuPanel({ site }: { site: Site }) {
               </li>
             ))}
           </ul>
-        </section>
+        </div>
         <nav aria-label="Secciones">
           <h2 className={ROW_LABEL}>Secciones</h2>
           <div className="mt-2">
@@ -55,8 +55,8 @@ function MenuPanel({ site }: { site: Site }) {
           </div>
         </nav>
         {channels.length ? (
-          <section aria-labelledby="menu-canales">
-            <h2 id="menu-canales" className={ROW_LABEL}>
+          <div>
+            <h2 className={ROW_LABEL}>
               Canales oficiales
             </h2>
             <ul className="mt-2 flex flex-col">
@@ -77,7 +77,7 @@ function MenuPanel({ site }: { site: Site }) {
             <WebLink href="/canales" className="mt-2 inline-flex min-h-11 items-center font-semibold text-w-olive-ink underline decoration-1 underline-offset-4">
               Cómo identificar las cuentas oficiales
             </WebLink>
-          </section>
+          </div>
         ) : null}
       </div>
       <MenuCloser />
